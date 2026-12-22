@@ -1,0 +1,230 @@
+{
+  "version": 3,
+  "bookings": [
+    {
+      "ID": "B001",
+      "Date": "2026-12-21",
+      "Room": "KBT 1",
+      "MainBlock": "Kompleks Utama",
+      "StartTime": "09:00",
+      "EndTime": "11:00",
+      "Hours": 2,
+      "Purpose": "Kuliah Asas Pengaturcaraan",
+      "PIC": "Dr. Amir",
+      "Unit": "Unit Sains Komputer",
+      "Phone": "03-7967 1012",
+      "Email": "amir@um.edu.my",
+      "Notes": "",
+      "IsMine": "No",
+      "Recurrence": "Once",
+      "SeriesID": "",
+      "ApprovalStatus": "Disahkan",
+      "RejectReason": ""
+    },
+    {
+      "ID": "B002",
+      "Date": "2026-12-21",
+      "Room": "BT 1",
+      "MainBlock": "Pusat Asasi RPKJ",
+      "StartTime": "10:00",
+      "EndTime": "12:00",
+      "Hours": 2,
+      "Purpose": "Kelas Tutorial Matematik",
+      "PIC": "Pn. Farah",
+      "Unit": "Unit Matematik",
+      "Phone": "Samb. 244",
+      "Email": "farah@um.edu.my",
+      "Notes": "Perlukan marker papan putih tambahan.",
+      "IsMine": "Yes",
+      "Recurrence": "Once",
+      "SeriesID": "",
+      "ApprovalStatus": "Menunggu",
+      "RejectReason": ""
+    },
+    {
+      "ID": "B003",
+      "Date": "2026-12-21",
+      "Room": "Dewan Seminar",
+      "MainBlock": "Dewan",
+      "StartTime": "14:00",
+      "EndTime": "17:00",
+      "Hours": 3,
+      "Purpose": "Taklimat Kemasukan Asasi",
+      "PIC": "Unit Akademik",
+      "Unit": "Bahagian Akademik",
+      "Phone": "Samb. 108",
+      "Email": "akademik.pasum@um.edu.my",
+      "Notes": "Susunan kerusi teater + 2 mikrofon tanpa wayar.",
+      "IsMine": "No",
+      "Recurrence": "Once",
+      "SeriesID": "",
+      "ApprovalStatus": "Disahkan",
+      "RejectReason": ""
+    },
+    {
+      "ID": "B004",
+      "Date": "2026-12-21",
+      "Room": "MK2-1",
+      "MainBlock": "Makmal Komputer",
+      "StartTime": "08:00",
+      "EndTime": "10:00",
+      "Hours": 2,
+      "Purpose": "Bengkel Python Demo",
+      "PIC": "Saya (Demo)",
+      "Unit": "Unit IT & Media",
+      "Phone": "Samb. 311",
+      "Email": "fail.pasum@um.edu.my",
+      "Notes": "Perlu akses internet & Python 3.",
+      "IsMine": "Yes",
+      "Recurrence": "Once",
+      "SeriesID": "",
+      "ApprovalStatus": "Menunggu",
+      "RejectReason": ""
+    },
+    {
+      "ID": "B005",
+      "Date": "2026-12-22",
+      "Room": "KBT 2",
+      "MainBlock": "Kompleks Utama",
+      "StartTime": "11:00",
+      "EndTime": "13:00",
+      "Hours": 2,
+      "Purpose": "Mesyuarat Penyelarasan",
+      "PIC": "Ketua Blok",
+      "Unit": "Pengurusan Blok",
+      "Phone": "Samb. 119",
+      "Email": "",
+      "Notes": "",
+      "IsMine": "No",
+      "Recurrence": "Once",
+      "SeriesID": "",
+      "ApprovalStatus": "Menunggu",
+      "RejectReason": ""
+    }
+  ],
+  "roomOverrides": {},
+  "settings": {
+    "requireApproval": true,
+    "staffName": "Saya (Demo)"
+  },
+  "logs": [
+    {
+      "ts": "2026-12-22 02:19",
+      "role": "Admin",
+      "actor": "Admin",
+      "action": "Reset Demo",
+      "detail": "Data demo asal dipulihkan (2026-12-21)."
+    }
+  ],
+  "picContacts": {},
+  "checklist": [
+    {
+      "id": "c1",
+      "category": "Data Induk Bilik",
+      "title": "Lengkapkan kapasiti (pax) bagi kesemua 55 bilik",
+      "owner": "PIC Blok",
+      "priority": "Tinggi",
+      "description": "48 bilik (termasuk KBT 1–15, BT 1–15, ABT, MK) belum mempunyai angka kapasiti rasmi.",
+      "done": false
+    },
+    {
+      "id": "c2",
+      "category": "Data Induk Bilik",
+      "title": "Senaraikan kemudahan setiap bilik (Projektor, PC, PA, Layar)",
+      "owner": "PIC Blok & IT",
+      "priority": "Tinggi",
+      "description": "Sahkan peralatan berfungsi supaya pemohon tidak membuat tempahan bilik yang salah.",
+      "done": false
+    },
+    {
+      "id": "c3",
+      "category": "Data Induk Bilik",
+      "title": "Sahkan nama paparan & alias Drive / SharePoint",
+      "owner": "Admin",
+      "priority": "Sederhana",
+      "description": "Pastikan padanan kod R01–R55 tepat dan tiada bilik bertindih atau sudah dinyahaktif.",
+      "done": true
+    },
+    {
+      "id": "c4",
+      "category": "Data Induk Bilik",
+      "title": "Tanda bilik yang sedang dalam penyelenggaraan semasa",
+      "owner": "PIC Blok",
+      "priority": "Tinggi",
+      "description": "Isi status \"Penyelenggaraan\" dan nota tempoh jangkaan siap.",
+      "done": false
+    },
+    {
+      "id": "c5",
+      "category": "Maklumat PIC & Staf",
+      "title": "Kumpul e-mel rasmi @um.edu.my bagi kesemua 5 kumpulan PIC",
+      "owner": "Admin",
+      "priority": "Tinggi",
+      "description": "Diperlukan untuk notifikasi automatik tempahan menunggu & pengesahan.",
+      "done": false
+    },
+    {
+      "id": "c6",
+      "category": "Maklumat PIC & Staf",
+      "title": "Tetapkan pelulus gantian (backup PIC) setiap blok",
+      "owner": "Ketua Pentadbiran",
+      "priority": "Sederhana",
+      "description": "Elakkan permohonan tergendala semasa PIC utama bercuti.",
+      "done": false
+    },
+    {
+      "id": "c7",
+      "category": "Maklumat PIC & Staf",
+      "title": "Sahkan senarai rasmi Unit / Bahagian pemohon",
+      "owner": "Admin",
+      "priority": "Sederhana",
+      "description": "Tukarkan medan teks bebas Unit kepada dropdown seragam untuk laporan tepat.",
+      "done": false
+    },
+    {
+      "id": "c8",
+      "category": "Polisi & Operasi",
+      "title": "Muktamadkan mod pengesahan (Manual vs Automatik)",
+      "owner": "Pengurusan PASUM",
+      "priority": "Tinggi",
+      "description": "Tentukan bilik mana yang wajib pengesahan PIC (cth: Dewan, Makmal) berbanding auto-lulus.",
+      "done": false
+    },
+    {
+      "id": "c9",
+      "category": "Polisi & Operasi",
+      "title": "Tetapkan had masa tempahan (awal & maksimum jam)",
+      "owner": "Pengurusan PASUM",
+      "priority": "Sederhana",
+      "description": "cth: Tempahan mesti dibuat sekurang-kurangnya 2 hari bekerja lebih awal.",
+      "done": false
+    },
+    {
+      "id": "c10",
+      "category": "Kalendar & Cuti",
+      "title": "Masukkan tarikh cuti umum & cuti semester 2026/2027",
+      "owner": "Unit Akademik",
+      "priority": "Tinggi",
+      "description": "Supaya siri tempahan Weekly secara automatik melangkau tarikh cuti.",
+      "done": false
+    },
+    {
+      "id": "c11",
+      "category": "Kalendar & Cuti",
+      "title": "Import jadual kuliah tetap sedia ada (baseline)",
+      "owner": "Unit Akademik",
+      "priority": "Tinggi",
+      "description": "Muat naik jadual semester sebagai siri Weekly awal sebelum dibuka kepada staf.",
+      "done": false
+    },
+    {
+      "id": "c12",
+      "category": "Teknikal & Migrasi",
+      "title": "Sahkan pelayan produksi & sandaran harian automatik",
+      "owner": "Unit IT",
+      "priority": "Tinggi",
+      "description": "Gunakan sandaran JSON/CSV berkala dan pelayan kekal bagi storan fail berpusat.",
+      "done": false
+    }
+  ]
+}

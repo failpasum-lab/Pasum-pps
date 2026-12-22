@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Tempahan Bilik — Pasum@pps</title>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --navy-2: #173b5e;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-bd: #bfdbfe;
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #dce3ec;
+      --border-strong: #c2cedb;
+      --text: #152232;
+      --muted: #5a6c80;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --green-bd: #a7f3d0;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fcd34d;
+      --orange: #c2410c;
+      --orange-bg: #fff7ed;
+      --orange-bd: #fdba74;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-bd: #fecaca;
+      --violet: #6d28d9;
+      --violet-hover: #5b21b6;
+      --violet-bg: #f5f3ff;
+      --violet-bd: #ddd6fe;
+      --slate-bg: #f1f5f9;
+      --shadow-sm: 0 1px 2px rgba(15, 41, 66, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 41, 66, 0.09);
+      --shadow-lg: 0 18px 48px rgba(15, 41, 66, 0.24);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    html.modal-open, body.modal-open {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 14px; }
+
+    /* HEADER RINGKAS: HANYA IKON + "Pasum@pps" */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 12px rgba(15, 41, 66, 0.18);
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 16px 20px 44px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .banner-warn {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: #92400e;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .banner-warn.show { display: flex; align-items: center; gap: 8px; }
+
+    /* NAVIGASI PERANAN BERASINGAN */
+    .subnav {
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .role-switcher { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .role-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .role-btn:hover { background: var(--slate-bg); color: var(--navy); }
+    .role-btn.active[data-role="staf"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .role-btn.active[data-role="pic"] { background: var(--green); border-color: var(--green); color: #fff; }
+    .role-btn.active[data-role="admin"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .pending-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 6px;
+      border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: #ea580c; color: #fff;
+    }
+    .pending-pill.zero { display: none; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .subtabs-bar {
+      padding: 6px 10px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .subtab-btn {
+      appearance: none; border: none; background: transparent;
+      color: var(--muted); padding: 8px 13px; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+      border-radius: var(--radius-sm); white-space: nowrap;
+    }
+    .subtab-btn:hover { background: var(--slate-bg); color: var(--navy); }
+    .subtab-btn.active { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+    .role-pic .subtab-btn.active { background: var(--green-bg); color: var(--green); }
+    .role-admin .subtab-btn.active { background: #e2e8f0; color: var(--navy); }
+    .tab-count { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #e2e8f0; color: var(--navy); font-weight: 700; }
+    .tab-count.warn { background: #ea580c; color: #fff; }
+
+    /* BUTANG & TOGGLE */
+    .btn {
+      appearance: none; border: 1px solid transparent; border-radius: var(--radius-sm);
+      padding: 8px 14px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); }
+    .btn-violet { background: var(--violet); color: #fff; }
+    .btn-violet:hover:not(:disabled) { background: var(--violet-hover); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-2); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-danger-outline { background: var(--surface); color: var(--red); border-color: var(--red-bd); }
+    .btn-danger-outline:hover:not(:disabled) { background: var(--red-bg); }
+    .btn-amber-outline { background: var(--surface); color: var(--amber); border-color: var(--amber-bd); }
+    .btn-amber-outline:hover:not(:disabled) { background: var(--amber-bg); }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+    .btn-xs { padding: 4px 8px; font-size: 11.5px; }
+
+    .mode-toggle {
+      position: relative; display: inline-grid; grid-template-columns: 1fr 1fr;
+      background: var(--slate-bg); border: 1.5px solid var(--border-strong);
+      border-radius: 999px; padding: 3px; min-width: 186px; height: 36px; align-items: center;
+    }
+    .mode-toggle.is-lg { min-width: 268px; height: 42px; }
+    .mode-toggle-thumb {
+      position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+      border-radius: 999px; background: var(--blue);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease;
+    }
+    .mode-toggle[data-mode="Weekly"] .mode-toggle-thumb { transform: translateX(100%); background: var(--violet); }
+    .mode-toggle-btn {
+      position: relative; z-index: 1; appearance: none; border: none; background: transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 0 12px; height: 100%;
+      border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .mode-toggle-btn.active { color: #fff; }
+    .mode-desc { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+    /* PIC BAR */
+    .pic-bar { padding: 12px 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .pic-bar-title { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .pic-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pic-chip {
+      appearance: none; border: 1.5px solid var(--border-strong); background: var(--surface);
+      color: var(--text); padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pic-chip:hover { border-color: var(--green); background: var(--green-bg); }
+    .pic-chip.active { background: var(--green); border-color: var(--green); color: #fff; }
+    .pic-chip .chip-meta { font-size: 11px; opacity: 0.85; font-weight: 600; }
+
+    /* STRIP MINGGU & TOOLBAR */
+    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 12px; }
+    .week-day-btn {
+      appearance: none; background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      color: var(--text); box-shadow: var(--shadow-sm);
+    }
+    .week-day-btn:hover { border-color: var(--blue); background: var(--blue-soft); }
+    .week-day-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .week-day-name { font-size: 11px; font-weight: 700; text-transform: uppercase; opacity: 0.78; }
+    .week-day-num { font-size: 14px; font-weight: 800; }
+    .week-day-badge { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-top: 2px; background: var(--slate-bg); color: var(--muted); }
+    .week-day-badge.has-bookings { background: var(--blue-soft); color: var(--blue); }
+    .week-day-btn.active .week-day-badge { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+    .toolbar { padding: 13px 15px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 130px; }
+    .field.grow { flex: 1 1 200px; }
+    .field label { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .input, .select, .textarea {
+      height: 36px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 0 10px; background: var(--surface); color: var(--text); outline: none; width: 100%;
+    }
+    .textarea { height: auto; min-height: 68px; padding: 8px 10px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    .date-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .date-nav .input { width: 144px; }
+
+    .segmented {
+      display: inline-flex; background: var(--slate-bg); padding: 3px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border); height: 36px; align-items: center;
+    }
+    .seg-btn {
+      appearance: none; border: none; background: transparent; color: var(--muted);
+      font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 6px;
+      cursor: pointer; white-space: nowrap; height: 28px; display: inline-flex; align-items: center;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--navy); box-shadow: 0 1px 2px rgba(15, 41, 66, 0.12); }
+
+    .weekly-mode-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--violet-bg); border: 1.5px solid var(--violet-bd); color: #4c1d95;
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 12px;
+    }
+    .weekly-mode-banner.show { display: flex; }
+
+    .meta-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; color: var(--muted);
+    }
+    .click-hint {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 600; color: var(--blue);
+      background: var(--blue-soft); border: 1px solid var(--blue-bd);
+      padding: 3px 10px; border-radius: 999px;
+    }
+    .legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; font-weight: 600; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .dot-free { background: var(--green-bg); border: 1.5px solid var(--green); }
+    .dot-mine { background: var(--amber-bg); border: 1.5px solid #d97706; }
+    .dot-busy { background: var(--red-bg); border: 1.5px solid var(--red); }
+    .dot-pend { background: repeating-linear-gradient(45deg, #fff7ed, #fff7ed 3px, #fed7aa 3px, #fed7aa 6px); border: 1.5px solid #ea580c; }
+    .dot-maint { background: #e2e8f0; border: 1.5px solid #64748b; }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+    }
+    .badge-block { background: var(--blue-soft); color: #1e40af; border-color: var(--blue-bd); }
+    .badge-code { background: #f1f5f9; color: #334155; border-color: #cbd5e1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .badge-green { background: var(--green-bg); color: #047857; border-color: var(--green-bd); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+    .badge-orange { background: var(--orange-bg); color: var(--orange); border-color: var(--orange-bd); }
+    .badge-red { background: var(--red-bg); color: #b91c1c; border-color: var(--red-bd); }
+    .badge-violet { background: var(--violet-bg); color: var(--violet); border-color: var(--violet-bd); }
+    .badge-gray { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+    /* KAD BILIK */
+    .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+    .room-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm);
+    }
+    .room-card.is-maint { background: #f8fafc; border-style: dashed; opacity: 0.92; }
+    .room-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .room-title { font-size: 15.5px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .room-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .room-meta { font-size: 11.8px; color: #475569; background: var(--surface-2); border: 1px solid #e6ecf2; border-radius: 7px; padding: 6px 8px; }
+    .room-maint-note { font-size: 11.5px; color: #991b1b; background: var(--red-bg); border: 1px solid var(--red-bd); border-radius: 7px; padding: 6px 8px; font-weight: 600; }
+    .room-fac { display: flex; flex-wrap: wrap; gap: 4px; }
+    .slot-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .slot-pill {
+      appearance: none; border-radius: 7px; padding: 6px 2px; font-size: 11px; font-weight: 700;
+      cursor: pointer; text-align: center; border: 1px solid transparent; line-height: 1.2;
+    }
+    .slot-pill:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(0.96); }
+    .slot-pill:disabled { cursor: not-allowed; opacity: 0.72; }
+    .slot-pill.free { background: var(--green-bg); color: #047857; border-color: var(--green-bd); }
+    .slot-pill.mine { background: var(--amber-bg); color: #b45309; border-color: var(--amber-bd); }
+    .slot-pill.busy { background: var(--red-bg); color: #b91c1c; border-color: var(--red-bd); }
+    .slot-pill.pending {
+      background: repeating-linear-gradient(45deg, #fff7ed, #fff7ed 5px, #ffedd5 5px, #ffedd5 10px);
+      color: #c2410c; border-color: #fb923c;
+    }
+    .slot-pill.maint { background: #e2e8f0; color: #475569; border-color: #cbd5e1; }
+    .slot-pill span { display: block; font-size: 9.5px; font-weight: 600; opacity: 0.88; margin-top: 1px; }
+    .room-bookings-list { border-top: 1px solid #edf2f7; padding-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .mini-booking {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 8px; border-radius: 6px; font-size: 12px; cursor: pointer; border: 1px solid transparent;
+    }
+    .mini-booking.mine { background: var(--amber-bg); border-color: var(--amber-bd); color: #78350f; }
+    .mini-booking.busy { background: var(--red-bg); border-color: var(--red-bd); color: #7f1d1d; }
+    .mini-booking.pending { background: var(--orange-bg); border-color: var(--orange-bd); color: #9a3412; }
+    .mini-booking:hover { filter: brightness(0.96); }
+    .room-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 4px; flex-wrap: wrap; }
+
+    /* GARIS MASA */
+    .timeline-wrap { overflow-x: auto; border-radius: var(--radius); }
+    .timeline-table { width: 100%; min-width: 980px; border-collapse: collapse; table-layout: fixed; }
+    .timeline-table th, .timeline-table td { border: 1px solid var(--border); padding: 0; vertical-align: middle; }
+    .timeline-table thead th { background: #f1f5f9; color: var(--navy); font-size: 12px; font-weight: 700; padding: 9px 4px; text-align: center; }
+    .timeline-table thead th.wk-col-active { background: var(--violet-bg); color: var(--violet); }
+    .timeline-table th.col-room, .timeline-table td.col-room {
+      width: 225px; text-align: left; padding: 8px 10px; background: var(--surface); position: sticky; left: 0; z-index: 3;
+    }
+    .timeline-table thead th.col-room { z-index: 4; background: #e9eff6; }
+    .tl-cell { height: 46px; position: relative; background: var(--surface); cursor: pointer; }
+    .tl-cell:hover { background: var(--green-bg); }
+    .tl-cell.is-maint { background: #e2e8f0; cursor: not-allowed; }
+    .tl-block {
+      position: absolute; top: 4px; bottom: 4px; border-radius: 5px; padding: 2px 6px;
+      font-size: 10.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; cursor: pointer; z-index: 2; display: flex; align-items: center;
+    }
+    .tl-block.mine { background: #fde68a; border: 1px solid #d97706; color: #78350f; }
+    .tl-block.busy { background: #fecaca; border: 1px solid #dc2626; color: #7f1d1d; }
+    .tl-block.pending { background: #ffedd5; border: 1px dashed #ea580c; color: #9a3412; }
+    .wk-cell { vertical-align: top !important; padding: 5px !important; height: 60px; background: var(--surface); cursor: pointer; }
+    .wk-cell:hover { background: var(--violet-bg); }
+    .wk-cell.is-maint { background: #e2e8f0; cursor: not-allowed; }
+    .wk-cell-list { display: flex; flex-direction: column; gap: 4px; }
+    .wk-chip {
+      border-radius: 5px; padding: 3px 6px; font-size: 10.5px; font-weight: 700;
+      cursor: pointer; border: 1px solid transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .wk-chip.mine { background: var(--amber-bg); border-color: var(--amber-bd); color: #78350f; }
+    .wk-chip.busy { background: var(--red-bg); border-color: var(--red-bd); color: #7f1d1d; }
+    .wk-chip.pending { background: var(--orange-bg); border-color: var(--orange-bd); color: #9a3412; border-style: dashed; }
+    .wk-empty-hint { font-size: 10.5px; color: var(--muted); text-align: center; padding: 10px 2px; opacity: 0.65; }
+
+    /* JADUAL DATA & BARIS BOLEH DIKLIK */
+    .table-wrap { overflow-x: auto; }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data-table th {
+      background: #f1f5f9; color: var(--navy); font-weight: 700; font-size: 11.5px;
+      text-transform: uppercase; letter-spacing: 0.03em; padding: 10px 12px;
+      text-align: left; border-bottom: 1px solid var(--border-strong); white-space: nowrap;
+    }
+    table.data-table td { padding: 11px 12px; border-bottom: 1px solid #edf2f7; vertical-align: middle; }
+    table.data-table tbody tr.clickable-row { cursor: pointer; transition: background 0.12s ease; }
+    table.data-table tbody tr.clickable-row:hover { background: var(--blue-soft); }
+    table.data-table tbody tr.clickable-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; background: var(--blue-soft); }
+    .row-chevron { font-size: 18px; font-weight: 700; color: var(--muted); margin-left: 6px; line-height: 1; }
+    .clickable-row:hover .row-chevron { color: var(--blue); }
+    .status-cell-wrap { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+    .actions-cell { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    /* KPI & CARTA */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow-sm); }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 25px; font-weight: 800; color: var(--navy); margin-top: 4px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 14px; margin-top: 14px; }
+    .section-head { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .section-title { font-size: 14.5px; font-weight: 700; color: var(--navy); margin: 0; }
+    .section-body { padding: 14px 16px; }
+    .bar-list { display: flex; flex-direction: column; gap: 11px; }
+    .bar-row { display: flex; flex-direction: column; gap: 4px; }
+    .bar-label { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; }
+    .bar-track { height: 12px; background: #e9eff6; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .action-group { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--muted); }
+    .empty-state strong { color: var(--navy); display: block; margin-bottom: 4px; font-size: 15px; }
+
+    /* MODAL & SCROLL FIX (WAJIB) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 41, 66, 0.56); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+      overflow: hidden; overscroll-behavior: contain;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 720px; max-height: 92vh; max-height: 92dvh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal.modal-sm { max-width: 460px; }
+    .modal > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .modal-header, .modal-footer { flex-shrink: 0; }
+    .modal-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--surface-2);
+    }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--navy); margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .modal-close {
+      appearance: none; border: none; background: transparent; color: var(--muted);
+      cursor: pointer; width: 32px; height: 32px; border-radius: 8px; font-size: 22px; line-height: 1; flex-shrink: 0;
+    }
+    .modal-close:hover { background: #e2e8f0; color: var(--text); }
+    .modal-body {
+      padding: 16px 18px; flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+      display: flex; flex-direction: column; gap: 13px;
+    }
+    .modal-body > * { flex-shrink: 0; }
+    .modal-footer {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: var(--surface-2);
+    }
+
+    /* POPUP DETAIL PEMOHON */
+    .detail-section {
+      border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); overflow: hidden;
+    }
+    .detail-section-head {
+      padding: 8px 12px; background: #eef3f8; border-bottom: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.04em;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 12px; }
+    .detail-item { display: flex; flex-direction: column; gap: 2px; }
+    .detail-item.full { grid-column: 1 / -1; }
+    .detail-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .detail-val { font-size: 13.5px; font-weight: 600; color: var(--text); word-break: break-word; }
+    .reject-box {
+      margin: 0 12px 12px; padding: 9px 12px; border-radius: 8px;
+      background: var(--red-bg); border: 1px solid var(--red-bd); color: #991b1b; font-size: 12.5px; font-weight: 600;
+    }
+    .series-list { padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .series-chip {
+      appearance: none; border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--text); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .series-chip:hover { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+    .series-chip.current { background: var(--navy); border-color: var(--navy); color: #fff; cursor: default; }
+
+    /* BORANG */
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-full { grid-column: 1 / -1; }
+    .room-hint {
+      font-size: 12px; background: var(--blue-soft); border: 1px solid var(--blue-bd); color: #1e3a8a;
+      border-radius: 8px; padding: 8px 10px; display: none; font-weight: 600;
+    }
+    .room-hint.show { display: block; }
+    .room-hint.maint { background: var(--red-bg); border-color: var(--red-bd); color: #991b1b; }
+
+    .picker-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .picker-btn {
+      appearance: none; border: 1.5px solid var(--border-strong); background: var(--surface);
+      color: var(--text); border-radius: 8px; padding: 7px 4px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .picker-btn.free { border-color: var(--green-bd); background: var(--green-bg); color: #047857; }
+    .picker-btn.conflict { border-color: var(--red-bd); background: var(--red-bg); color: #b91c1c; }
+    .picker-btn.selected { border-color: var(--blue); background: var(--blue); color: #fff; }
+
+    .recur-box { border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .day-chip {
+      appearance: none; border: 1.5px solid var(--border-strong); background: var(--surface);
+      color: var(--text); border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .day-chip.active { background: var(--violet); border-color: var(--violet); color: #fff; }
+    .quick-btn {
+      appearance: none; border: 1px solid var(--blue-bd); background: var(--blue-soft);
+      color: #1e40af; border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .quick-btn:hover { background: #dbeafe; }
+
+    .weekly-summary-pill {
+      background: var(--violet-bg); border: 1.5px solid var(--violet-bd); color: #4c1d95;
+      padding: 9px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; line-height: 1.45;
+    }
+    .preview-list { max-height: 165px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+    .preview-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12px; border-bottom: 1px solid #edf2f7; }
+    .preview-item:last-child { border-bottom: none; }
+    .preview-item.conflict { background: #fff5f5; }
+    .alert-box { padding: 9px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; border: 1px solid transparent; }
+    .alert-ok { background: var(--green-bg); border-color: var(--green-bd); color: #065f46; }
+    .alert-err { background: var(--red-bg); border-color: var(--red-bd); color: #991b1b; }
+    .alert-info { background: var(--blue-soft); border-color: var(--blue-bd); color: #1e40af; }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .check-label input { width: 16px; height: 16px; accent-color: var(--blue); }
+
+    /* TOAST */
+    .toast-wrap { position: fixed; right: 18px; bottom: 18px; z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast {
+      pointer-events: auto; background: var(--navy); color: #fff; padding: 10px 15px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; box-shadow: var(--shadow-md); max-width: 340px; border-left: 4px solid #60a5fa;
+    }
+    .toast.success { border-left-color: #34d399; }
+    .toast.error { border-left-color: #f87171; background: #7f1d1d; }
+    .toast.warn { border-left-color: #fbbf24; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    .print-header { display: none; margin-bottom: 12px; }
+
+    @media (max-width: 820px) {
+      .week-strip { grid-template-columns: repeat(7, minmax(64px, 1fr)); overflow-x: auto; padding-bottom: 4px; }
+    }
+    @media (max-width: 720px) {
+      .topbar-inner { padding: 10px 14px; }
+      .container { padding: 12px 12px 36px; }
+      .form-grid, .detail-grid { grid-template-columns: 1fr; }
+      .picker-slots { grid-template-columns: repeat(2, 1fr); }
+      .room-grid, .two-col { grid-template-columns: 1fr; }
+      .timeline-table th.col-room, .timeline-table td.col-room { width: 150px; }
+      .mode-toggle.is-lg { width: 100%; min-width: 0; }
+    }
+    @media print {
+      .topbar, .subnav, .subtabs-bar, .pic-bar, .toolbar, .week-strip, .weekly-mode-banner, .action-bar, .click-hint, .no-print, .toast-wrap, .modal-backdrop { display: none !important; }
+      .print-header { display: block; border-bottom: 2px solid #000; padding-bottom: 8px; }
+      body { background: #fff; color: #000; }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border-color: #999; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER: HANYA IKON + TEKS "Pasum@pps" -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M9 16l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="brand-title">Pasum@pps</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="print-header">
+      <h2 style="margin:0;">Sistem Tempahan Bilik — Pasum@pps</h2>
+      <div id="printMeta" style="font-size:12px;"></div>
+    </div>
+
+    <div class="banner-warn" id="storageWarn">
+      <span>Pelayar tidak membenarkan <code>localStorage</code>. Data disimpan sementara dalam memori sesi ini — sila gunakan <strong>Eksport CSV / Sandaran JSON</strong>.</span>
+    </div>
+
+    <!-- BAR NAVIGASI PERANAN BERASINGAN -->
+    <nav class="card subnav no-print" aria-label="Penukar Skrin Peranan">
+      <div class="role-switcher" id="roleSwitcher">
+        <button type="button" class="role-btn active" data-role="staf">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          Staf
+        </button>
+        <button type="button" class="role-btn" data-role="pic">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Penjaga Bilik
+          <span class="pending-pill zero" id="badgePicPending">0</span>
+        </button>
+        <button type="button" class="role-btn" data-role="admin">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Admin
+          <span class="pending-pill zero" id="badgeAdminPending">0</span>
+        </button>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnPrintTop">Cetak</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnNewBookingTop">+ Tempahan</button>
+      </div>
+    </nav>
+
+    <nav class="card subtabs-bar no-print" id="subnavBar" aria-label="Sub-tab Skrin Aktif"></nav>
+    <div id="mainView"></div>
+  </main>
+
+  <!-- POPUP DETAIL PEMOHON -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="detailModalTitle">Detail Pemohon</h3>
+        <button class="modal-close" type="button" data-close="detailModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer" id="detailModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- MODAL BORANG TEMPAHAN DAILY & WEEKLY -->
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="bookingModalTitle">Tempahan Baharu</h3>
+        <button class="modal-close" type="button" data-close="bookingModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="bookingForm" novalidate>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field form-full" id="fRecurWrap">
+              <label>Jenis Tempahan</label>
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div class="mode-toggle is-lg" id="modalModeToggle" data-mode="Daily" role="group" aria-label="Toggle Daily atau Weekly">
+                  <span class="mode-toggle-thumb" aria-hidden="true"></span>
+                  <button type="button" class="mode-toggle-btn active" data-recur="Daily">Sekali / Daily</button>
+                  <button type="button" class="mode-toggle-btn" data-recur="Weekly">Weekly</button>
+                </div>
+                <span class="badge badge-block" id="fModeBadge">Tempahan Mengikut Hari</span>
+              </div>
+              <div class="mode-desc" id="fModeDesc">Daily — Tempahan 1 hari atau beberapa hari berturut-turut.</div>
+            </div>
+
+            <!-- Restore room selector required by populateStaticModalSelects() -->
+            <div class="field form-full">
+              <label for="fRoom">Bilik *</label>
+              <select class="select" id="fRoom" required></select>
+            </div>
+            <div class="form-full room-hint" id="fRoomHint"></div>
+
+            <!-- Keep only the single 1-hour slot picker and hourly time dropdowns -->
+            <div class="field form-full">
+              <label style="margin:0;">Slot Masa (1 Jam)</label>
+              <div class="picker-slots" id="fSlotPicker"></div>
+            </div>
+
+            <div class="field">
+              <label for="fStart">Masa Mula</label>
+              <select class="select" id="fStart" required>
+                <option value="08:00">08:00</option>
+                <option value="09:00">09:00</option>
+                <option value="10:00">10:00</option>
+                <option value="11:00">11:00</option>
+                <option value="12:00">12:00</option>
+                <option value="13:00">13:00</option>
+                <option value="14:00">14:00</option>
+                <option value="15:00">15:00</option>
+                <option value="16:00">16:00</option>
+                <option value="17:00">17:00</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fEnd">Masa Tamat</label>
+              <select class="select" id="fEnd" required>
+                <option value="09:00">09:00</option>
+                <option value="10:00">10:00</option>
+                <option value="11:00">11:00</option>
+                <option value="12:00">12:00</option>
+                <option value="13:00">13:00</option>
+                <option value="14:00">14:00</option>
+                <option value="15:00">15:00</option>
+                <option value="16:00">16:00</option>
+                <option value="17:00">17:00</option>
+                <option value="18:00">18:00</option>
+              </select>
+            </div>
+            <div class="field form-full">
+              <label>Tempoh Dikira Automatik</label>
+              <div class="input" style="display:flex; align-items:center; background:#f8fafc; font-weight:700; color:var(--navy);" id="fHoursDisplay">1 jam</div>
+            </div>
+
+            <div class="field">
+              <label for="fDate">Tarikh Mula</label>
+              <input class="input" type="date" id="fDate" required />
+            </div>
+            <div class="field" id="fEndDateWrap" style="display:none;">
+              <label for="fEndDate">Tarikh Akhir</label>
+              <input class="input" type="date" id="fEndDate" />
+            </div>
+
+            <!-- Pilihan Daily -->
+            <div class="field form-full recur-box" id="fDailyOpts">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fDailyCount">Bilangan Hari Sesi (1–100)</label>
+                  <input class="input" type="number" id="fDailyCount" min="1" max="100" value="1" />
+                </div>
+                <div class="field" style="justify-content:flex-end;">
+                  <div class="chip-row">
+                    <button class="quick-btn" type="button" data-daily-preset="1">1 Hari</button>
+                    <button class="quick-btn" type="button" data-daily-preset="2">2 Hari</button>
+                    <button class="quick-btn" type="button" data-daily-preset="3">3 Hari</button>
+                    <button class="quick-btn" type="button" data-daily-preset="5">5 Hari</button>
+                    <button class="quick-btn" type="button" data-daily-preset="7">7 Hari</button>
+                    <button class="quick-btn" type="button" data-daily-preset="14">14 Hari</button>
+                  </div>
+                </div>
+              </div>
+              <label class="check-label">
+                <input type="checkbox" id="fSkipWeekends" checked />
+                Kecualikan hujung minggu (Sabtu &amp; Ahad)
+              </label>
+            </div>
+
+            <!-- Pilihan Weekly -->
+            <div class="field form-full recur-box" id="fWeeklyOpts" style="display:none;">
+              <div class="chip-row">
+                <span style="font-size:11.5px; font-weight:700; color:var(--muted); align-self:center;">Pintas Tarikh Akhir:</span>
+                <button class="quick-btn" type="button" data-weekly-preset="13">+2 Mgg</button>
+                <button class="quick-btn" type="button" data-weekly-preset="27">+4 Mgg</button>
+                <button class="quick-btn" type="button" data-weekly-preset="55">+8 Mgg</button>
+                <button class="quick-btn" type="button" data-weekly-preset="83">+12 Mgg</button>
+                <button class="quick-btn" type="button" data-weekly-preset="97">+14 Mgg</button>
+              </div>
+              <div class="field">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:2px;">
+                  <label style="margin:0;">Hari Berulang</label>
+                  <div class="chip-row">
+                    <button class="quick-btn" type="button" data-day-preset="start">Ikut Tarikh Mula</button>
+                    <button class="quick-btn" type="button" data-day-preset="weekdays">Isn–Jum</button>
+                    <button class="quick-btn" type="button" data-day-preset="all">Semua Hari</button>
+                  </div>
+                </div>
+                <div class="chip-row" id="fWeekdayChips">
+                  <button type="button" class="day-chip" data-dow="1">Isn</button>
+                  <button type="button" class="day-chip" data-dow="2">Sel</button>
+                  <button type="button" class="day-chip" data-dow="3">Rab</button>
+                  <button type="button" class="day-chip" data-dow="4">Kha</button>
+                  <button type="button" class="day-chip" data-dow="5">Jum</button>
+                  <button type="button" class="day-chip" data-dow="6">Sab</button>
+                  <button type="button" class="day-chip" data-dow="0">Aha</button>
+                </div>
+              </div>
+              <div class="weekly-summary-pill" id="fWeeklySummaryPill"></div>
+            </div>
+
+            <div class="field form-full" id="fSeriesWrap" style="display:none; gap:8px;">
+              <label class="check-label">
+                <input type="checkbox" id="fSkipConflicts" />
+                Langkau tarikh yang bertindih secara automatik
+              </label>
+              <div id="fSeriesMeta" style="font-size:12px; font-weight:700; color:var(--navy);"></div>
+              <div class="preview-list" id="fSeriesPreview"></div>
+            </div>
+
+            <div class="field form-full">
+              <div class="alert-box alert-ok" id="fConflictStatus">Sedia untuk ditempah.</div>
+            </div>
+
+            <!-- Maklumat Pemohon Lengkap -->
+            <div class="field form-full">
+              <label for="fPurpose">Tujuan Tempahan *</label>
+              <input class="input" type="text" id="fPurpose" placeholder="cth: Kuliah Fizik / Bengkel / Mesyuarat Unit" required />
+            </div>
+            <div class="field">
+              <label for="fPic">Nama Pemohon *</label>
+              <input class="input" type="text" id="fPic" required />
+            </div>
+            <div class="field">
+              <label for="fUnit">Unit / Bahagian / Fakulti</label>
+              <input class="input" type="text" id="fUnit" placeholder="Pilihan" />
+            </div>
+            <div class="field">
+              <label for="fPhone">No. Telefon / Samb.</label>
+              <input class="input" type="text" id="fPhone" placeholder="Pilihan" />
+            </div>
+            <div class="field">
+              <label for="fEmail">E-mel Pemohon</label>
+              <input class="input" type="email" id="fEmail" placeholder="Pilihan" />
+            </div>
+            <div class="field form-full">
+              <label for="fNotes">Catatan Tambahan</label>
+              <textarea class="textarea" id="fNotes" placeholder="Keperluan susunan meja, mikrofon atau catatan khas (pilihan)..."></textarea>
+            </div>
+            <div class="field form-full">
+              <label class="check-label">
+                <input type="checkbox" id="fIsMine" checked />
+                Tandakan sebagai Tempahan Saya
+              </label>
+            </div>
+            <div class="form-full" id="fEditInfo" style="display:none; font-size:12px; color:var(--muted);"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div>
+            <button class="btn btn-danger-outline btn-sm" type="button" id="fDeleteBtn" style="display:none;">Padam Tempahan</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" type="button" data-close="bookingModal">Batal</button>
+            <button class="btn btn-primary" type="submit" id="fSubmitBtn">Simpan Tempahan Daily</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PADAM -->
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Sahkan Pemadaman</h3>
+        <button class="modal-close" type="button" data-close="deleteModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="deleteModalBody"></div>
+      <div class="modal-footer" id="deleteModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- MODAL TOLAK TEMPAHAN -->
+  <div class="modal-backdrop" id="rejectModal" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Tolak Tempahan</h3>
+        <button class="modal-close" type="button" data-close="rejectModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="rejectForm">
+        <div class="modal-body">
+          <div id="rejectInfo" style="font-size:13px; font-weight:600;"></div>
+          <div class="field">
+            <label for="rejectReasonInput">Sebab Penolakan (Opsional)</label>
+            <textarea class="textarea" id="rejectReasonInput" placeholder="cth: Bilik sedang dibaik pulih / bertindih dengan acara rasmi..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" type="button" data-close="rejectModal">Batal</button>
+            <button class="btn btn-danger" type="submit">Sahkan Penolakan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT BILIK -->
+  <div class="modal-backdrop" id="roomEditModal" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="roomEditTitle">Edit Bilik</h3>
+        <button class="modal-close" type="button" data-close="roomEditModal" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="roomEditForm">
+        <div class="modal-body">
+          <div class="field">
+            <label for="reMainBlock">MainBlock</label>
+            <select class="select" id="reMainBlock"></select>
+          </div>
+          <div class="field">
+            <label for="reFullName">Nama Penuh Bilik</label>
+            <input class="input" type="text" id="reFullName" />
+          </div>
+          <div class="field" id="rePicWrap">
+            <label for="rePic">Penjaga Bilik (PIC)</label>
+            <select class="select" id="rePic"></select>
+          </div>
+          <div class="field">
+            <label for="reDesc">Kapasiti &amp; Kemudahan</label>
+            <input class="input" type="text" id="reDesc" placeholder="cth: 55pax · PROJECTOR · KOMPUTER" />
+          </div>
+          <div class="field">
+            <label for="reStatus">Status Bilik</label>
+            <select class="select" id="reStatus">
+              <option value="Aktif">Aktif</option>
+              <option value="Penyelenggaraan">Penyelenggaraan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="reMaintNote">Nota Penyelenggaraan</label>
+            <textarea class="textarea" id="reMaintNote" placeholder="cth: Penyaman udara sedang diservis..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary" type="button" data-close="roomEditModal">Batal</button>
+            <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RESET DATA DEMO -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title">Reset Data Demo</h3>
+        <button class="modal-close" type="button" data-close="resetModal" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:13.5px;">Tindakan ini akan memadam semua perubahan semasa dan mengembalikan <strong>5 tempahan demo asal (B001–B005)</strong>, <strong>55 bilik asal</strong>, serta <strong>tetapan lalai</strong>.</p>
+      </div>
+      <div class="modal-footer">
+        <div></div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" type="button" data-close="resetModal">Batal</button>
+          <button class="btn btn-danger" type="button" id="btnConfirmReset">Ya, Reset Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* DATA INDUK: 55 BILIK (R01–R55) */
+      const BLOCK_ORDER = ['Kompleks Utama', 'Pusat Asasi RPKJ', 'Dewan', 'Bilik Mesyuarat', 'Makmal Komputer'];
+      const BLOCK_COLORS = {
+        'Kompleks Utama': '#2563eb',
+        'Pusat Asasi RPKJ': '#059669',
+        'Dewan': '#7c3aed',
+        'Bilik Mesyuarat': '#d97706',
+        'Makmal Komputer': '#0891b2'
+      };
+      const SOURCE_PATH = 'sites/AppsRoomBooking/Lists/Room';
+      const DEFAULT_DATE = '2026-12-21';
+      const MAX_WEEKLY_SESSIONS = 200;
+
+      const PIC_ZUBIR = 'MUHAMAD ZUBIR BIN ABD MANAF / 31';
+      const PIC_SYAMIEL = 'MUHAMMAD SYAMIEL BIN ZULKIFLE / 30';
+      const PIC_HAFIZI = 'MOHAMMAD HAFIZI BIN MOHD GHAZALI / 55';
+      const PIC_IT = 'SEEMANDASS A/L RYEPUN / 48 / MOHD HASRI BIN CHE ROS / 54';
+      const PIC_ILLZAM = 'MUHAMMAD ILLZAM BIN ISHAK / 64';
+      const ALL_PICS = [PIC_ZUBIR, PIC_SYAMIEL, PIC_HAFIZI, PIC_IT, PIC_ILLZAM];
+
+      const MASTER_ROOMS = [
+        // Kompleks Utama (17)
+        { id: 1, code: 'R14', title: 'KBT 1', driveTitle: 'KBT 1', fullName: 'Kuliah Bersarung / Bilik Kuliah 1', driveFullName: 'KOMPLEK BILIK TUTORIAL 1', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 2, code: 'R15', title: 'KBT 2', driveTitle: 'KBT 2', fullName: 'Bilik Kuliah 2', driveFullName: 'KOMPLEK BILIK TUTORIAL 2', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 3, code: 'R16', title: 'KBT 3', driveTitle: 'KBT 3', fullName: 'Bilik Kuliah 3', driveFullName: 'KOMPLEK BILIK TUTORIAL 3', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 4, code: 'R17', title: 'KBT 4', driveTitle: 'KBT 4', fullName: 'Bilik Kuliah 4', driveFullName: 'KOMPLEK BILIK TUTORIAL 4', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 5, code: 'R18', title: 'KBT 5', driveTitle: 'KBT 5', fullName: 'Bilik Kuliah 5', driveFullName: 'KOMPLEK BILIK TUTORIAL 5', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 6, code: 'R19', title: 'KBT 6', driveTitle: 'KBT 6', fullName: 'Bilik Kuliah 6', driveFullName: 'KOMPLEK BILIK TUTORIAL 6', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 7, code: 'R20', title: 'KBT 7', driveTitle: 'KBT 7', fullName: 'Bilik Kuliah 7', driveFullName: 'KOMPLEK BILIK TUTORIAL 7', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 8, code: 'R21', title: 'KBT 8', driveTitle: 'KBT 8', fullName: 'Bilik Kuliah 8', driveFullName: 'KOMPLEK BILIK TUTORIAL 8', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 9, code: 'R22', title: 'KBT 9', driveTitle: 'KBT 9', fullName: 'Bilik Kuliah 9', driveFullName: 'KOMPLEK BILIK TUTORIAL 9', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 10, code: 'R23', title: 'KBT 10', driveTitle: 'KBT 10', fullName: 'Bilik Kuliah 10', driveFullName: 'KOMPLEK BILIK TUTORIAL 10', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 11, code: 'R24', title: 'KBT 11', driveTitle: 'KBT 11', fullName: 'Bilik Kuliah 11', driveFullName: 'KOMPLEK BILIK TUTORIAL 11', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 12, code: 'R25', title: 'KBT 12', driveTitle: 'KBT 12', fullName: 'Bilik Kuliah 12', driveFullName: 'KOMPLEK BILIK TUTORIAL 12', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 13, code: 'R26', title: 'KBT 13', driveTitle: 'KBT 13', fullName: 'Bilik Kuliah 13', driveFullName: 'KOMPLEK BILIK TUTORIAL 13', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 14, code: 'R27', title: 'KBT 14', driveTitle: 'KBT 14', fullName: 'Bilik Kuliah 14', driveFullName: 'KOMPLEK BILIK TUTORIAL 14', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 15, code: 'R28', title: 'KBT 15', driveTitle: 'KBT 15', fullName: 'Bilik Kuliah 15', driveFullName: 'KOMPLEK BILIK TUTORIAL 15', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 16, code: 'R51', title: 'BT L', driveTitle: 'BT L', fullName: 'Bilik Kuliah L (Kompleks Utama)', driveFullName: 'BILIK TUTORIAL LIBRARY', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 17, code: 'R53', title: 'Smart Classroom', driveTitle: 'Smart Classroom', fullName: 'Smart Classroom Pasum@pps', driveFullName: 'Smart Classroom', mainBlock: 'Kompleks Utama', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        // Pusat Asasi RPKJ (23)
+        { id: 18, code: 'R29', title: 'BT 1', driveTitle: 'BT 1', fullName: 'Bilik Tutorial 1', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 19, code: 'R30', title: 'BT 2', driveTitle: 'BT 2', fullName: 'Bilik Tutorial 2', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 20, code: 'R31', title: 'BT 3', driveTitle: 'BT 3', fullName: 'Bilik Tutorial 3', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 21, code: 'R32', title: 'BT 4', driveTitle: 'BT 4', fullName: 'Bilik Tutorial 4', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 22, code: 'R33', title: 'BT 5', driveTitle: 'BT 5', fullName: 'Bilik Tutorial 5', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 23, code: 'R34', title: 'BT 6', driveTitle: 'BT 6', fullName: 'Bilik Tutorial 6', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 24, code: 'R35', title: 'BT 7', driveTitle: 'BT 7', fullName: 'Bilik Tutorial 7', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 25, code: 'R36', title: 'BT 8', driveTitle: 'BT 8', fullName: 'Bilik Tutorial 8', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 26, code: 'R37', title: 'BT 9', driveTitle: 'BT 9', fullName: 'Bilik Tutorial 9', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 27, code: 'R38', title: 'BT 13', driveTitle: 'BT 13', fullName: 'Bilik Tutorial 13', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 28, code: 'R39', title: 'BT 15', driveTitle: 'BT 15', fullName: 'Bilik Tutorial 15', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 29, code: 'R40', title: 'BS 4', driveTitle: 'BS 4', fullName: 'Bilik Seminar 4', driveFullName: 'BILIK SEMINAR', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_HAFIZI, desc: '', path: SOURCE_PATH },
+        { id: 30, code: 'R41', title: 'BS 5', driveTitle: 'BS 5', fullName: 'Bilik Seminar 5', driveFullName: 'BILIK SEMINAR', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_HAFIZI, desc: '', path: SOURCE_PATH },
+        { id: 31, code: 'R42', title: 'BS 6', driveTitle: 'BS 6', fullName: 'Bilik Seminar 6', driveFullName: 'BILIK SEMINAR', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_HAFIZI, desc: '', path: SOURCE_PATH },
+        { id: 32, code: 'R43', title: 'LL 1', driveTitle: 'LL 1', fullName: 'Language Lab 1', driveFullName: 'LANGUAGE LAB', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 33, code: 'R44', title: 'LL 2', driveTitle: 'LL 2', fullName: 'Language Lab 2', driveFullName: 'LANGUAGE LAB', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 34, code: 'R45', title: 'ABT 7', driveTitle: 'ABT 7', fullName: 'Anjung Bilik Tutorial 7', driveFullName: 'AMBANG BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 35, code: 'R46', title: 'ABT 8', driveTitle: 'ABT 8', fullName: 'Anjung Bilik Tutorial 8', driveFullName: 'AMBANG BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 36, code: 'R47', title: 'ABT 9', driveTitle: 'ABT 9', fullName: 'Anjung Bilik Tutorial 9', driveFullName: 'AMBANG BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 37, code: 'R48', title: 'ABT 10', driveTitle: 'ABT 10', fullName: 'Anjung Bilik Tutorial 10', driveFullName: 'AMBANG BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 38, code: 'R49', title: 'ABT 11', driveTitle: 'ABT 11', fullName: 'Anjung Bilik Tutorial 11', driveFullName: 'AMBANG BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 39, code: 'R54', title: 'ABT 12', driveTitle: 'ABT 12', fullName: 'Anjung Bilik Tutorial 12', driveFullName: 'AMBANG BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        { id: 40, code: 'R55', title: 'AVA', driveTitle: 'AVA', fullName: 'Audio Visual Room (AVA)', driveFullName: 'BILIK TUTORIAL', mainBlock: 'Pusat Asasi RPKJ', pic: PIC_SYAMIEL, desc: '', path: SOURCE_PATH },
+        // Dewan (7)
+        { id: 41, code: 'R06', title: 'DKU', driveTitle: 'Dewan Kuliah Utama', fullName: 'Dewan Kuliah Utama', driveFullName: 'Dewan DKU', mainBlock: 'Dewan', pic: PIC_SYAMIEL, desc: '600 pax', path: SOURCE_PATH },
+        { id: 42, code: 'R09', title: 'Auditorium', driveTitle: 'Auditorium', fullName: 'Auditorium Pasum@pps', driveFullName: 'Dewan Auditorium', mainBlock: 'Dewan', pic: PIC_ZUBIR, desc: '500 pax', path: SOURCE_PATH },
+        { id: 43, code: 'R10', title: 'Perpustakaan', driveTitle: 'Perpustakaan', fullName: 'Ruang Perpustakaan / Bacaan', driveFullName: 'Dewan Perpustakaan', mainBlock: 'Dewan', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 44, code: 'R11', title: 'Dewan Seminar', driveTitle: 'Dewan Seminar', fullName: 'Dewan Seminar', driveFullName: 'Bilik Seminar', mainBlock: 'Dewan', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        { id: 45, code: 'R12', title: 'Dewan Kuliah A', driveTitle: 'Dewan Kuliah A', fullName: 'Dewan Kuliah A', driveFullName: 'Asasi Lama DK A', mainBlock: 'Dewan', pic: PIC_HAFIZI, desc: '', path: SOURCE_PATH },
+        { id: 46, code: 'R13', title: 'Dewan Kuliah B', driveTitle: 'Dewan Kuliah B', fullName: 'Dewan Kuliah B', driveFullName: 'Asasi Lama DK B', mainBlock: 'Dewan', pic: PIC_HAFIZI, desc: '', path: SOURCE_PATH },
+        { id: 47, code: 'R52', title: 'COLA', driveTitle: 'COLA', fullName: 'COLA Hall', driveFullName: 'COLA', mainBlock: 'Dewan', pic: PIC_ZUBIR, desc: '', path: SOURCE_PATH },
+        // Bilik Mesyuarat (5)
+        { id: 48, code: 'R01', title: 'Bilik Mesyuarat 1', driveTitle: 'Bilik Mesyuarat 1', fullName: 'Bilik Mesyuarat 1', driveFullName: 'MESYUARAT 1', mainBlock: 'Bilik Mesyuarat', pic: PIC_ILLZAM, desc: '55pax , · Item , PROJECTOR , KOMPUTER , LAYAR PUTIH', path: SOURCE_PATH },
+        { id: 49, code: 'R02', title: 'Bilik Mesyuarat 2', driveTitle: 'Bilik Mesyuarat 2', fullName: 'Bilik Mesyuarat 2', driveFullName: 'MESYUARAT 2', mainBlock: 'Bilik Mesyuarat', pic: PIC_ZUBIR, desc: '16 pax', path: SOURCE_PATH },
+        { id: 50, code: 'R03', title: 'Bilik Mesyuarat 3', driveTitle: 'Bilik Mesyuarat 3', fullName: 'Bilik Mesyuarat 3', driveFullName: 'MESYUARAT 3', mainBlock: 'Bilik Mesyuarat', pic: PIC_ZUBIR, desc: '13 pax · Tiada Projektor', path: SOURCE_PATH },
+        { id: 51, code: 'R04', title: 'Bilik Mesyuarat 4', driveTitle: 'Bilik Mesyuarat 4', fullName: 'Bilik Mesyuarat 4', driveFullName: 'MESYUARAT 4', mainBlock: 'Bilik Mesyuarat', pic: PIC_ZUBIR, desc: '12 pax · Tiada Projektor · Tiada Komputer', path: SOURCE_PATH },
+        { id: 52, code: 'R05', title: 'Bilik Mesyuarat AAJ', driveTitle: 'Bilik Mesyuarat AAJ', fullName: 'Bilik Mesyuarat AAJ', driveFullName: 'MESYUARAT AAJ', mainBlock: 'Bilik Mesyuarat', pic: PIC_SYAMIEL, desc: '20 pax · Tiada Komputer', path: SOURCE_PATH },
+        // Makmal Komputer (3)
+        { id: 53, code: 'R08', title: 'MK2-1', driveTitle: 'MK2-1', fullName: 'Makmal Komputer 2-1', driveFullName: 'Kompleks Makmal Komputer', mainBlock: 'Makmal Komputer', pic: PIC_IT, desc: '', path: SOURCE_PATH },
+        { id: 54, code: 'R07', title: 'MK2-2', driveTitle: 'MK2-2', fullName: 'Makmal Komputer 2-2', driveFullName: 'Kompleks Makmal Komputer', mainBlock: 'Makmal Komputer', pic: PIC_IT, desc: '', path: SOURCE_PATH },
+        { id: 55, code: 'R50', title: 'MK-L', driveTitle: 'MK-L', fullName: 'Makmal Komputer L', driveFullName: 'MAKMAL KOMPUTER LIBRARY', mainBlock: 'Makmal Komputer', pic: PIC_IT, desc: '', path: SOURCE_PATH }
+      ];
+
+      const DEMO_BOOKINGS = [
+        { ID: 'B001', Date: '2026-12-21', Room: 'KBT 1', MainBlock: 'Kompleks Utama', StartTime: '09:00', EndTime: '11:00', Hours: 2, Purpose: 'Kuliah Asas Pengaturcaraan', PIC: 'Dr. Amir', Unit: '', Phone: '', Email: '', Notes: '', IsMine: 'No', Recurrence: 'Once', SeriesID: '', ApprovalStatus: 'Disahkan', RejectReason: '' },
+        { ID: 'B002', Date: '2026-12-21', Room: 'BT 1', MainBlock: 'Pusat Asasi RPKJ', StartTime: '10:00', EndTime: '12:00', Hours: 2, Purpose: 'Kelas Tutorial Matematik', PIC: 'Pn. Farah', Unit: '', Phone: '', Email: '', Notes: '', IsMine: 'Yes', Recurrence: 'Once', SeriesID: '', ApprovalStatus: 'Menunggu', RejectReason: '' },
+        { ID: 'B003', Date: '2026-12-21', Room: 'Dewan Seminar', MainBlock: 'Dewan', StartTime: '14:00', EndTime: '17:00', Hours: 3, Purpose: 'Taklimat Kemasukan Asasi', PIC: 'Unit Akademik', Unit: '', Phone: '', Email: '', Notes: '', IsMine: 'No', Recurrence: 'Once', SeriesID: '', ApprovalStatus: 'Disahkan', RejectReason: '' },
+        { ID: 'B004', Date: '2026-12-21', Room: 'MK2-1', MainBlock: 'Makmal Komputer', StartTime: '08:00', EndTime: '10:00', Hours: 2, Purpose: 'Bengkel Python Demo', PIC: 'Saya (Demo)', Unit: '', Phone: '', Email: '', Notes: '', IsMine: 'Yes', Recurrence: 'Once', SeriesID: '', ApprovalStatus: 'Menunggu', RejectReason: '' },
+        { ID: 'B005', Date: '2026-12-22', Room: 'KBT 2', MainBlock: 'Kompleks Utama', StartTime: '11:00', EndTime: '13:00', Hours: 2, Purpose: 'Mesyuarat Penyelarasan', PIC: 'Ketua Blok', Unit: '', Phone: '', Email: '', Notes: '', IsMine: 'No', Recurrence: 'Once', SeriesID: '', ApprovalStatus: 'Menunggu', RejectReason: '' }
+      ];
+
+      const DEFAULT_SETTINGS = { requireApproval: true, staffName: 'Saya (Demo)' };
+      const SLOTS_1H = [{ label: '08–09', start: '08:00', end: '09:00' }, { label: '09–10', start: '09:00', end: '10:00' }, { label: '10–11', start: '10:00', end: '11:00' }, { label: '11–12', start: '11:00', end: '12:00' }, { label: '12–13', start: '12:00', end: '13:00' }, { label: '13–14', start: '13:00', end: '14:00' }, { label: '14–15', start: '14:00', end: '15:00' }, { label: '15–16', start: '15:00', end: '16:00' }, { label: '16–17', start: '16:00', end: '17:00' }, { label: '17–18', start: '17:00', end: '18:00' }];
+      const DAY_NAMES = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+      const DAY_SHORT = ['Aha', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
+      const MONTH_SHORT = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+
+      const KEYS = {
+        role: 'pasum_pps_v5_role',
+        bookings: 'pasum_pps_v5_bookings',
+        roomMeta: 'pasum_pps_v5_room_meta',
+        settings: 'pasum_pps_v5_settings',
+        logs: 'pasum_pps_v5_logs'
+      };
+
+      /* STORAAN SELAMAT */
+      const memStore = {};
+      let storageOk = true;
+      function readStore(k) { try { return window.localStorage.getItem(k); } catch (e) { storageOk = false; return memStore[k] || null; } }
+      function writeStore(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { storageOk = false; memStore[k] = v; } }
+
+      /* UTILITI */
+      function escapeHtml(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function parseYMD(ymd) {
+        const p = String(ymd || '').split('-').map(Number);
+        if (p.length !== 3 || p.some(isNaN)) return null;
+        return new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+      }
+      function formatYMD(dt) { return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate()); }
+      function addDaysYMD(ymd, d) { const dt = parseYMD(ymd); if (!dt) return ymd; dt.setDate(dt.getDate() + d); return formatYMD(dt); }
+      function getMonday(ymd) {
+        const dt = parseYMD(ymd) || parseYMD(DEFAULT_DATE);
+        const dow = dt.getDay();
+        dt.setDate(dt.getDate() + (dow === 0 ? -6 : 1 - dow));
+        return formatYMD(dt);
+      }
+      function getWeekDates(ymd) { const m = getMonday(ymd); return Array.from({ length: 7 }, (_, i) => addDaysYMD(m, i)); }
+      function getDow(ymd) { const dt = parseYMD(ymd); return dt ? dt.getDay() : 1; }
+      function formatDateMY(ymd) { const dt = parseYMD(ymd); return dt ? `${DAY_NAMES[dt.getDay()]}, ${dt.getDate()} ${MONTH_SHORT[dt.getMonth()]} ${dt.getFullYear()}` : ymd; }
+      function formatDateShort(ymd) { const dt = parseYMD(ymd); return dt ? `${DAY_SHORT[dt.getDay()]}, ${dt.getDate()} ${MONTH_SHORT[dt.getMonth()]}` : ymd; }
+      function toMin(t) { const p = String(t || '').split(':').map(Number); return (p.length === 2 && !p.some(isNaN)) ? p[0] * 60 + p[1] : NaN; }
+      function calcHours(s, e) { const a = toMin(s), b = toMin(e); return (!isNaN(a) && !isNaN(b) && b > a) ? Math.round(((b - a) / 60) * 100) / 100 : 0; }
+      function fmtHours(h) { const n = Number(h) || 0; return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, ''); }
+      function isOverlap(sA, eA, sB, eB) { const a1 = toMin(sA), a2 = toMin(eA), b1 = toMin(sB), b2 = toMin(eB); return ![a1, a2, b1, b2].some(isNaN) && a1 < b2 && a2 > b1; }
+      function shortPicLabel(picStr) {
+        if (picStr === PIC_ZUBIR) return 'En. Zubir / 31';
+        if (picStr === PIC_SYAMIEL) return 'En. Syamiel / 30';
+        if (picStr === PIC_HAFIZI) return 'En. Hafizi / 55';
+        if (picStr === PIC_IT) return 'Seemandass & Hasri / 48,54';
+        if (picStr === PIC_ILLZAM) return 'En. Illzam / 64';
+        return String(picStr || '').split(' ').slice(0, 2).join(' ');
+      }
+      function escapeCsvCell(val) {
+        let s = String(val == null ? '' : val);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+      function downloadFile(name, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+      }
+      function parseFacilityBadges(desc) {
+        if (!desc) return [];
+        const out = [];
+        const pax = desc.match(/(\d+)\s*pax/i);
+        if (pax) out.push({ text: pax[1] + ' pax', cls: 'badge-block' });
+        if (/PROJECTOR/i.test(desc) && !/Tiada Projektor/i.test(desc)) out.push({ text: 'Projektor', cls: 'badge-green' });
+        if (/Tiada Projektor/i.test(desc)) out.push({ text: 'Tiada Projektor', cls: 'badge-amber' });
+        if (/KOMPUTER/i.test(desc) && !/Tiada Komputer/i.test(desc)) out.push({ text: 'Komputer', cls: 'badge-green' });
+        if (/Tiada Komputer/i.test(desc)) out.push({ text: 'Tiada Komputer', cls: 'badge-amber' });
+        if (/LAYAR PUTIH/i.test(desc)) out.push({ text: 'Layar Putih', cls: 'badge-gray' });
+        return out;
+      }
+      function toast(msg, type) {
+        const el = document.createElement('div');
+        el.className = 'toast ' + (type || ''); el.textContent = msg;
+        document.getElementById('toastWrap').appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3200);
+      }
+
+      /* STATE */
+      function normalizeBooking(b) {
+        const base = MASTER_ROOMS.find(r => r.title === b.Room);
+        const rec = ['Once', 'Daily', 'Weekly'].includes(b.Recurrence) ? b.Recurrence : 'Once';
+        const appSt = ['Menunggu', 'Disahkan', 'Ditolak'].includes(b.ApprovalStatus) ? b.ApprovalStatus : 'Disahkan';
+        return {
+          ID: String(b.ID || ''),
+          Date: String(b.Date || DEFAULT_DATE),
+          Room: String(b.Room || ''),
+          MainBlock: base ? base.mainBlock : String(b.MainBlock || ''),
+          StartTime: String(b.StartTime || '08:00').slice(0, 5),
+          EndTime: String(b.EndTime || '10:00').slice(0, 5),
+          Hours: calcHours(b.StartTime, b.EndTime) || Number(b.Hours) || 0,
+          Purpose: String(b.Purpose || ''),
+          PIC: String(b.PIC || ''),
+          Unit: String(b.Unit || ''),
+          Phone: String(b.Phone || ''),
+          Email: String(b.Email || ''),
+          Notes: String(b.Notes || ''),
+          IsMine: b.IsMine === 'Yes' || b.IsMine === true ? 'Yes' : 'No',
+          Recurrence: rec,
+          SeriesID: rec === 'Once' ? '' : String(b.SeriesID || ''),
+          ApprovalStatus: appSt,
+          RejectReason: String(b.RejectReason || '')
+        };
+      }
+      function loadJson(key, fb) { const r = readStore(key); if (!r) return fb; try { return JSON.parse(r); } catch (e) { return fb; } }
+
+      const savedRole = readStore(KEYS.role);
+      const state = {
+        role: ['staf', 'pic', 'admin'].includes(savedRole) ? savedRole : 'staf',
+        subTab: { staf: 'sched', pic: 'ops', admin: 'summary' },
+        bookings: (() => { const a = loadJson(KEYS.bookings, null); return Array.isArray(a) ? a.map(normalizeBooking) : DEMO_BOOKINGS.map(normalizeBooking); })(),
+        roomOverrides: loadJson(KEYS.roomMeta, {}) || {},
+        settings: Object.assign({}, DEFAULT_SETTINGS, loadJson(KEYS.settings, {}) || {}),
+        logs: (() => { const a = loadJson(KEYS.logs, null); return Array.isArray(a) ? a : [{ ts: '2026-12-21 08:00', role: 'Admin', actor: 'Sistem', action: 'Mula Sistem', detail: '55 bilik & 5 tempahan demo dimuatkan.' }]; })(),
+        stafDate: DEFAULT_DATE, stafMode: 'Daily', stafView: 'cards', stafBlock: '', stafAvail: 'all', stafSearch: '',
+        myStatus: 'all', myRecur: 'all', myBlock: '', myDate: '', mySearch: '',
+        picSelected: '', picOpsStatus: 'all', picOpsRecur: 'all', picOpsDate: '', picOpsSearch: '', picRoomSearch: '', picSchedDate: DEFAULT_DATE, picSchedMode: 'Daily',
+        admOwner: 'all', admStatus: 'all', admRecur: 'all', admBlock: '', admDate: '', admSearch: '',
+        admRoomBlock: '', admRoomPic: '', admRoomStatus: 'all', admRoomSearch: '', logRoleFilter: 'all',
+        modal: { editId: null, recurrence: 'Daily', weeklyDays: [1], sourceRole: 'staf' },
+        pendingDetailId: null, pendingDeleteId: null, pendingRejectId: null, editingRoomTitle: null
+      };
+
+      function getRoom(title) {
+        const base = MASTER_ROOMS.find(r => r.title === title);
+        if (!base) return null;
+        const ov = state.roomOverrides[title] || {};
+        return {
+          ...base,
+          mainBlock: ov.mainBlock || base.mainBlock,
+          fullName: ov.fullName != null ? ov.fullName : base.fullName,
+          pic: ov.pic != null ? ov.pic : base.pic,
+          desc: ov.desc != null ? ov.desc : base.desc,
+          status: ov.status === 'Penyelenggaraan' ? 'Penyelenggaraan' : 'Aktif',
+          maintNote: ov.maintNote || ''
+        };
+      }
+      function getAllRooms() { return MASTER_ROOMS.map(r => getRoom(r.title)); }
+      function persistAll() {
+        writeStore(KEYS.role, state.role);
+        writeStore(KEYS.bookings, JSON.stringify(state.bookings));
+        writeStore(KEYS.roomMeta, JSON.stringify(state.roomOverrides));
+        writeStore(KEYS.settings, JSON.stringify(state.settings));
+        writeStore(KEYS.logs, JSON.stringify(state.logs));
+      }
+      function addLog(roleLabel, actor, action, detail) {
+        const now = new Date();
+        state.logs.unshift({ ts: `${formatYMD(now)} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`, role: roleLabel, actor, action, detail });
+        if (state.logs.length > 200) state.logs.length = 200;
+        writeStore(KEYS.logs, JSON.stringify(state.logs));
+      }
+      function nextId(prefix, list, extraUsed) {
+        let max = 0;
+        const rx = new RegExp('^' + prefix + '(\\d+)$', 'i');
+        const scan = v => { const m = rx.exec(String(v || '')); if (m) max = Math.max(max, parseInt(m[1], 10)); };
+        list.forEach(scan); if (extraUsed) extraUsed.forEach(scan);
+        return prefix + String(max + 1).padStart(3, '0');
+      }
+      function findConflict(date, room, start, end, excludeId) {
+        return state.bookings.find(b => {
+          if (excludeId && b.ID === excludeId) return false;
+          if (b.ApprovalStatus === 'Ditolak') return false;
+          return b.Date === date && b.Room === room && isOverlap(start, end, b.StartTime, b.EndTime);
+        }) || null;
+      }
+      function getPicRoomTitles(picStr) {
+        return new Set(getAllRooms().filter(r => !picStr || r.pic === picStr).map(r => r.title));
+      }
+      function getPendingCount(picFilter) {
+        const set = picFilter ? getPicRoomTitles(picFilter) : null;
+        return state.bookings.filter(b => b.ApprovalStatus === 'Menunggu' && (!set || set.has(b.Room))).length;
+      }
+      function approvalBadge(st) {
+        if (st === 'Disahkan') return '<span class="badge badge-green">Disahkan</span>';
+        if (st === 'Menunggu') return '<span class="badge badge-orange">Menunggu</span>';
+        return '<span class="badge badge-red">Ditolak</span>';
+      }
+
+      /* RENDER NAV & UTAMA */
+      function renderNav() {
+        const allPend = getPendingCount('');
+        const picPend = getPendingCount(state.picSelected);
+        document.getElementById('badgePicPending').textContent = picPend;
+        document.getElementById('badgePicPending').classList.toggle('zero', picPend === 0);
+        document.getElementById('badgeAdminPending').textContent = allPend;
+        document.getElementById('badgeAdminPending').classList.toggle('zero', allPend === 0);
+        document.querySelectorAll('.role-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.role === state.role));
+        document.getElementById('btnNewBookingTop').style.display = state.role === 'pic' ? 'none' : 'inline-flex';
+
+        const subnav = document.getElementById('subnavBar');
+        subnav.className = 'card subtabs-bar no-print role-' + state.role;
+        let tabs = [];
+        if (state.role === 'staf') {
+          tabs = [
+            { id: 'sched', label: 'Jadual & Bilik', count: MASTER_ROOMS.length },
+            { id: 'mine', label: 'Tempahan Saya', count: state.bookings.filter(b => b.IsMine === 'Yes').length }
+          ];
+        } else if (state.role === 'pic') {
+          tabs = [
+            { id: 'ops', label: 'Pengesahan Tempahan', count: picPend, warn: picPend > 0 },
+            { id: 'rooms', label: 'Bilik Seliaan', count: getPicRoomTitles(state.picSelected).size },
+            { id: 'sched', label: 'Jadual Seliaan', count: '' }
+          ];
+        } else {
+          tabs = [
+            { id: 'summary', label: 'Ringkasan & Laporan', count: '' },
+            { id: 'all', label: 'Semua Tempahan', count: allPend || state.bookings.length, warn: allPend > 0 },
+            { id: 'rooms', label: 'Bilik & PIC', count: MASTER_ROOMS.length },
+            { id: 'settings', label: 'Tetapan & Log', count: state.logs.length }
+          ];
+        }
+        subnav.innerHTML = tabs.map(t => `<button type="button" class="subtab-btn ${t.id === state.subTab[state.role] ? 'active' : ''}" data-action="switch-subtab" data-subtab="${t.id}">${escapeHtml(t.label)}${t.count !== '' ? `<span class="tab-count ${t.warn ? 'warn' : ''}">${t.count}</span>` : ''}</button>`).join('');
+        document.getElementById('storageWarn').classList.toggle('show', !storageOk);
+        document.getElementById('printMeta').textContent = `Skrin: ${state.role === 'staf' ? 'Staf' : (state.role === 'pic' ? 'Penjaga Bilik' : 'Admin')} · Tarikh Rujukan: ${formatDateMY(state.stafDate)}`;
+      }
+
+      function renderAll() {
+        renderNav();
+        const view = document.getElementById('mainView');
+        const active = state.subTab[state.role];
+        if (state.role === 'staf') view.innerHTML = active === 'mine' ? buildStafMineHtml() : buildStafScheduleHtml();
+        else if (state.role === 'pic') {
+          const bar = buildPicBarHtml();
+          view.innerHTML = bar + (active === 'rooms' ? buildPicRoomsHtml() : (active === 'sched' ? buildPicScheduleHtml() : buildPicOpsHtml()));
+        } else {
+          view.innerHTML = active === 'all' ? buildAdminAllBookingsHtml() : (active === 'rooms' ? buildAdminRoomsHtml() : (active === 'settings' ? buildAdminSettingsHtml() : buildAdminSummaryHtml()));
+        }
+      }
+
+      /* A. SKRIN STAF — JADUAL & BILIK (SIFAR PIC BILIK) */
+      function buildWeekStripHtml(activeDate) {
+        const weekDates = getWeekDates(activeDate);
+        return `<div class="week-strip">${weekDates.map(d => {
+          const dt = parseYMD(d);
+          const cnt = state.bookings.filter(b => b.Date === d && b.ApprovalStatus !== 'Ditolak').length;
+          return `<button type="button" class="week-day-btn ${d === activeDate ? 'active' : ''}" data-action="pick-staf-date" data-date="${d}">
+            <span class="week-day-name">${DAY_SHORT[dt.getDay()]}</span>
+            <span class="week-day-num">${dt.getDate()} ${MONTH_SHORT[dt.getMonth()]}</span>
+            <span class="week-day-badge ${cnt ? 'has-bookings' : ''}">${cnt ? cnt + ' temp.' : 'Kosong'}</span>
+          </button>`;
+        }).join('')}</div>`;
+      }
+
+      function buildStafScheduleHtml() {
+        const q = state.stafSearch.trim().toLowerCase();
+        const dayBookings = state.bookings.filter(b => b.Date === state.stafDate && b.ApprovalStatus !== 'Ditolak');
+        const weekDates = getWeekDates(state.stafDate);
+        const weekBookings = state.bookings.filter(b => weekDates.includes(b.Date) && b.ApprovalStatus !== 'Ditolak');
+        const rooms = getAllRooms().filter(r => {
+          if (state.stafBlock && r.mainBlock !== state.stafBlock) return false;
+          const hasBk = dayBookings.some(b => b.Room === r.title);
+          if (state.stafAvail === 'booked' && !hasBk) return false;
+          if (state.stafAvail === 'free' && (hasBk || r.status === 'Penyelenggaraan')) return false;
+          if (state.stafAvail === 'maint' && r.status !== 'Penyelenggaraan') return false;
+          if (q && ![r.code, r.title, r.driveTitle, r.fullName, r.driveFullName, r.mainBlock, r.desc].join(' ').toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        const isWeekly = state.stafMode === 'Weekly';
+        let bodyHtml = '';
+        if (!rooms.length) bodyHtml = `<div class="card empty-state"><strong>Tiada bilik sepadan</strong>Cuba ubah carian atau penapis.</div>`;
+        else if (state.stafView === 'cards' && !isWeekly) {
+          bodyHtml = `<div class="room-grid">${rooms.map(r => {
+            const isMaint = r.status === 'Penyelenggaraan';
+            const rb = dayBookings.filter(b => b.Room === r.title).sort((a, b) => toMin(a.StartTime) - toMin(b.StartTime));
+            const alias = r.driveTitle !== r.title ? ` <span style="font-size:12px; font-weight:500; color:var(--muted);">(${escapeHtml(r.driveTitle)})</span>` : '';
+            const facs = parseFacilityBadges(r.desc);
+            const slotHtml = SLOTS_1H.map(sl => {
+              if (isMaint) return `<button type="button" class="slot-pill maint" disabled>${sl.label}<span>Tutup</span></button>`;
+              const hit = rb.find(b => isOverlap(sl.start, sl.end, b.StartTime, b.EndTime));
+              if (hit) {
+                const cls = hit.ApprovalStatus === 'Menunggu' ? 'pending' : (hit.IsMine === 'Yes' ? 'mine' : 'busy');
+                const lbl = hit.ApprovalStatus === 'Menunggu' ? 'Menunggu' : (hit.IsMine === 'Yes' ? 'Saya' : 'Penuh');
+                return `<button type="button" class="slot-pill ${cls}" data-action="open-detail" data-id="${escapeHtml(hit.ID)}">${sl.label}<span>${lbl}</span></button>`;
+              }
+              return `<button type="button" class="slot-pill free" data-action="quick-book" data-room="${escapeHtml(r.title)}" data-date="${state.stafDate}" data-start="${sl.start}" data-end="${sl.end}" data-mode="Daily">${sl.label}<span>Kosong</span></button>`;
+            }).join('');
+            const bkList = rb.length ? `<div class="room-bookings-list">${rb.map(b => {
+              const cls = b.ApprovalStatus === 'Menunggu' ? 'pending' : (b.IsMine === 'Yes' ? 'mine' : 'busy');
+              return `<div class="mini-booking ${cls}" data-action="open-detail" data-id="${escapeHtml(b.ID)}" role="button" tabindex="0">
+                <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><strong>${b.StartTime}–${b.EndTime}</strong> · ${escapeHtml(b.Purpose)}</div>
+                <span style="font-size:11px; font-weight:700;">${escapeHtml(b.ID)} ›</span>
+              </div>`;
+            }).join('')}</div>` : '';
+            return `<article class="room-card ${isMaint ? 'is-maint' : ''}">
+              <div class="room-head">
+                <div><div class="room-title"><span class="badge badge-code">${escapeHtml(r.code)}</span><span>${escapeHtml(r.title)}${alias}</span></div><div class="room-sub">${escapeHtml(r.fullName)}</div></div>
+                <span class="badge ${isMaint ? 'badge-red' : 'badge-block'}">${escapeHtml(isMaint ? 'Penyelenggaraan' : r.mainBlock)}</span>
+              </div>
+              ${isMaint && r.maintNote ? `<div class="room-maint-note">Nota: ${escapeHtml(r.maintNote)}</div>` : ''}
+              ${facs.length ? `<div class="room-meta"><div class="room-fac">${facs.map(f => `<span class="badge ${f.cls}">${escapeHtml(f.text)}</span>`).join('')}</div></div>` : ''}
+              <div class="slot-grid">${slotHtml}</div>
+              ${bkList}
+              <div class="room-foot">
+                <span style="font-size:11.5px; color:var(--muted);">${isMaint ? 'Sementara ditutup' : (rb.length ? rb.length + ' tempahan hari ini' : 'Semua slot terbuka')}</span>
+                <button type="button" class="btn btn-secondary btn-xs" data-action="quick-book" data-room="${escapeHtml(r.title)}" data-date="${state.stafDate}" data-start="08:00" data-end="09:00" data-mode="Daily" ${isMaint ? 'disabled' : ''}>+ Tempah</button>
+              </div>
+            </article>`;
+          }).join('')}</div>`;
+        } else if (isWeekly) bodyHtml = buildWeeklyTimelineHtml(rooms, weekBookings, weekDates);
+        else bodyHtml = buildDailyTimelineHtml(rooms, dayBookings, state.stafDate);
+
+        return `
+          ${buildWeekStripHtml(state.stafDate)}
+          <div class="card toolbar">
+            <div class="field" style="min-width:auto;"><label>Mod</label>
+              <div class="mode-toggle" data-mode="${state.stafMode}">
+                <span class="mode-toggle-thumb"></span>
+                <button type="button" class="mode-toggle-btn ${!isWeekly ? 'active' : ''}" data-action="set-staf-mode" data-mode="Daily">Daily</button>
+                <button type="button" class="mode-toggle-btn ${isWeekly ? 'active' : ''}" data-action="set-staf-mode" data-mode="Weekly">Weekly</button>
+              </div>
+            </div>
+            <div class="field" style="min-width:auto;"><label for="stafDateInp">Tarikh</label>
+              <div class="date-nav">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="shift-staf-date" data-delta="-1">◀</button>
+                <input class="input" type="date" id="stafDateInp" value="${state.stafDate}" data-bind="stafDate" />
+                <button type="button" class="btn btn-secondary btn-sm" data-action="shift-staf-date" data-delta="1">▶</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="pick-staf-date" data-date="2026-12-21">21 Dis</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="pick-staf-date" data-date="2026-12-22">22 Dis (Hari Ini)</button>
+              </div>
+            </div>
+            <div class="field"><label for="stafBlockSel">MainBlock</label><select class="select" id="stafBlockSel" data-bind="stafBlock"><option value="">Semua Blok (55)</option>${BLOCK_ORDER.map(blk => `<option value="${escapeHtml(blk)}" ${state.stafBlock === blk ? 'selected' : ''}>${escapeHtml(blk)}</option>`).join('')}</select></div>
+            <div class="field"><label for="stafAvailSel">Status Bilik</label><select class="select" id="stafAvailSel" data-bind="stafAvail">
+              <option value="all" ${state.stafAvail === 'all' ? 'selected' : ''}>Semua</option>
+              <option value="booked" ${state.stafAvail === 'booked' ? 'selected' : ''}>Ada Tempahan</option>
+              <option value="free" ${state.stafAvail === 'free' ? 'selected' : ''}>Kosong Sepenuhnya</option>
+              <option value="maint" ${state.stafAvail === 'maint' ? 'selected' : ''}>Penyelenggaraan</option>
+            </select></div>
+            <div class="field grow"><label for="stafSearchInp">Carian</label><input class="input" type="search" id="stafSearchInp" value="${escapeHtml(state.stafSearch)}" data-bind="stafSearch" placeholder="Cari kod, bilik, alias atau kemudahan..." /></div>
+            ${!isWeekly ? `<div class="field" style="min-width:auto;"><label>Paparan</label><div class="segmented">
+              <button type="button" class="seg-btn ${state.stafView === 'cards' ? 'active' : ''}" data-action="set-staf-view" data-view="cards">Kad Bilik</button>
+              <button type="button" class="seg-btn ${state.stafView === 'timeline' ? 'active' : ''}" data-action="set-staf-view" data-view="timeline">Garis Masa</button>
+            </div></div>` : ''}
+          </div>
+          <div class="weekly-mode-banner ${isWeekly ? 'show' : ''} no-print">
+            <span><strong>Weekly</strong> — Klik mana-mana sel hari untuk menempah slot hari &amp; waktu yang sama berulang.</span>
+            <button type="button" class="btn btn-violet btn-sm" data-action="open-new-weekly">+ Buat Tempahan Weekly</button>
+          </div>
+          <div class="meta-strip">
+            <div>${escapeHtml(isWeekly ? `Minggu ${formatDateShort(weekDates[0])} – ${formatDateShort(weekDates[6])} · ${rooms.length} / 55 bilik` : `${formatDateMY(state.stafDate)} · ${rooms.length} / 55 bilik · ${dayBookings.length} tempahan`)}</div>
+            <div class="legend">
+              <span class="legend-item"><i class="dot dot-free"></i>Tersedia</span>
+              <span class="legend-item"><i class="dot dot-mine"></i>Tempahan Saya</span>
+              <span class="legend-item"><i class="dot dot-busy"></i>Pengguna Lain</span>
+              <span class="legend-item"><i class="dot dot-pend"></i>Menunggu</span>
+              <span class="legend-item"><i class="dot dot-maint"></i>Penyelenggaraan</span>
+            </div>
+          </div>
+          ${bodyHtml}
+        `;
+      }
+
+      function buildDailyTimelineHtml(rooms, dayBookings, dateStr) {
+        const hours = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+        return `<div class="card timeline-wrap"><table class="timeline-table">
+          <thead><tr><th class="col-room">Bilik (Kod / Blok)</th>${hours.map(h => `<th>${pad2(h)}:00</th>`).join('')}</tr></thead>
+          <tbody>${rooms.map(r => {
+            const isMaint = r.status === 'Penyelenggaraan';
+            const rb = dayBookings.filter(b => b.Room === r.title);
+            const drawn = new Set();
+            return `<tr><td class="col-room"><div style="font-weight:700; font-size:12.5px; color:var(--navy);"><span class="badge badge-code">${escapeHtml(r.code)}</span> ${escapeHtml(r.title)}</div><div style="font-size:11px; color:var(--muted);">${escapeHtml(r.mainBlock)}${isMaint ? ' · <strong style="color:var(--red);">Selenggara</strong>' : ''}</div></td>
+              ${hours.map(h => {
+                if (isMaint) return `<td class="tl-cell is-maint"></td>`;
+                const cS = h * 60, cE = (h + 1) * 60; let ov = '';
+                rb.forEach(b => {
+                  const bs = Math.max(toMin(b.StartTime), 480);
+                  if (bs >= cS && bs < cE && !drawn.has(b.ID)) {
+                    drawn.add(b.ID);
+                    const be = Math.min(toMin(b.EndTime), 1080);
+                    const cls = b.ApprovalStatus === 'Menunggu' ? 'pending' : (b.IsMine === 'Yes' ? 'mine' : 'busy');
+                    ov += `<div class="tl-block ${cls}" style="left:calc(${((bs - cS) / 60) * 100}% + 2px); width:calc(${((be - bs) / 60) * 100}% - 4px);" data-action="open-detail" data-id="${escapeHtml(b.ID)}" title="Klik untuk detail ${escapeHtml(b.ID)}">${escapeHtml(b.StartTime + ' ' + b.Purpose)}</div>`;
+                  }
+                });
+                return `<td class="tl-cell" data-action="quick-book" data-room="${escapeHtml(r.title)}" data-date="${dateStr}" data-start="${pad2(h)}:00" data-end="${pad2(h + 1)}:00" data-mode="Daily">${ov}</td>`;
+              }).join('')}</tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+      }
+
+      function buildWeeklyTimelineHtml(rooms, weekBookings, weekDates) {
+        return `<div class="card timeline-wrap"><table class="timeline-table">
+          <thead><tr><th class="col-room">Bilik (Kod / Blok)</th>${weekDates.map(d => {
+            const dt = parseYMD(d);
+            return `<th class="${d === state.stafDate ? 'wk-col-active' : ''}">${DAY_SHORT[dt.getDay()]}<br><span style="font-size:11px; font-weight:600; opacity:0.8;">${dt.getDate()} ${MONTH_SHORT[dt.getMonth()]}</span></th>`;
+          }).join('')}</tr></thead>
+          <tbody>${rooms.map(r => {
+            const isMaint = r.status === 'Penyelenggaraan';
+            return `<tr><td class="col-room"><div style="font-weight:700; font-size:12.5px; color:var(--navy);"><span class="badge badge-code">${escapeHtml(r.code)}</span> ${escapeHtml(r.title)}</div><div style="font-size:11px; color:var(--muted);">${escapeHtml(r.mainBlock)}</div></td>
+              ${weekDates.map(d => {
+                if (isMaint) return `<td class="wk-cell is-maint"></td>`;
+                const list = weekBookings.filter(b => b.Room === r.title && b.Date === d).sort((a, b) => toMin(a.StartTime) - toMin(b.StartTime));
+                const inner = list.length ? `<div class="wk-cell-list">${list.map(b => `<div class="wk-chip ${b.ApprovalStatus === 'Menunggu' ? 'pending' : (b.IsMine === 'Yes' ? 'mine' : 'busy')}" data-action="open-detail" data-id="${escapeHtml(b.ID)}">${escapeHtml(b.StartTime + ' ' + b.Purpose)}</div>`).join('')}</div>` : `<div class="wk-empty-hint">+ Weekly</div>`;
+                return `<td class="wk-cell" data-action="quick-book" data-room="${escapeHtml(r.title)}" data-date="${d}" data-start="08:00" data-end="09:00" data-mode="Weekly">${inner}</td>`;
+              }).join('')}</tr>`;
+          }).join('')}</tbody>
+        </table></div>`;
+      }
+
+      /* A2. STAF — TEMPAHAN SAYA (TANPA STATUS KUNCI & TANPA TINDAKAN) */
+      function buildStafMineHtml() {
+        const allMine = state.bookings.filter(b => b.IsMine === 'Yes');
+        const q = state.mySearch.trim().toLowerCase();
+        const list = allMine.filter(b => {
+          if (state.myStatus !== 'all' && b.ApprovalStatus !== state.myStatus) return false;
+          if (state.myRecur !== 'all' && b.Recurrence !== state.myRecur) return false;
+          if (state.myBlock && b.MainBlock !== state.myBlock) return false;
+          if (state.myDate && b.Date !== state.myDate) return false;
+          if (q && ![b.ID, b.SeriesID, b.Room, b.MainBlock, b.Purpose, b.PIC, b.Unit, b.ApprovalStatus].join(' ').toLowerCase().includes(q)) return false;
+          return true;
+        }).sort((a, b) => a.Date.localeCompare(b.Date) || a.StartTime.localeCompare(b.StartTime));
+
+        return `
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Jumlah Tempahan Saya</div><div class="kpi-val">${allMine.length}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Menunggu Pengesahan</div><div class="kpi-val" style="color:var(--orange);">${allMine.filter(b => b.ApprovalStatus === 'Menunggu').length}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Disahkan</div><div class="kpi-val" style="color:var(--green);">${allMine.filter(b => b.ApprovalStatus === 'Disahkan').length}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Jumlah Jam Aktif</div><div class="kpi-val">${fmtHours(allMine.filter(b => b.ApprovalStatus !== 'Ditolak').reduce((s, b) => s + Number(b.Hours || 0), 0))}</div></div>
+          </div>
+          <div class="card toolbar">
+            <div class="field"><label>Status</label><select class="select" data-bind="myStatus">
+              <option value="all" ${state.myStatus === 'all' ? 'selected' : ''}>Semua</option>
+              <option value="Menunggu" ${state.myStatus === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+              <option value="Disahkan" ${state.myStatus === 'Disahkan' ? 'selected' : ''}>Disahkan</option>
+              <option value="Ditolak" ${state.myStatus === 'Ditolak' ? 'selected' : ''}>Ditolak</option>
+            </select></div>
+            <div class="field"><label>Jenis</label><select class="select" data-bind="myRecur">
+              <option value="all" ${state.myRecur === 'all' ? 'selected' : ''}>Semua</option>
+              <option value="Once" ${state.myRecur === 'Once' ? 'selected' : ''}>Sekali</option>
+              <option value="Daily" ${state.myRecur === 'Daily' ? 'selected' : ''}>Daily</option>
+              <option value="Weekly" ${state.myRecur === 'Weekly' ? 'selected' : ''}>Weekly</option>
+            </select></div>
+            <div class="field"><label>MainBlock</label><select class="select" data-bind="myBlock"><option value="">Semua Blok</option>${BLOCK_ORDER.map(blk => `<option value="${escapeHtml(blk)}" ${state.myBlock === blk ? 'selected' : ''}>${escapeHtml(blk)}</option>`).join('')}</select></div>
+            <div class="field"><label>Tarikh</label><input class="input" type="date" value="${state.myDate}" data-bind="myDate" /></div>
+            <div class="field grow"><label>Carian</label><input class="input" type="search" value="${escapeHtml(state.mySearch)}" data-bind="mySearch" placeholder="Cari ID, bilik, tujuan..." /></div>
+          </div>
+          <div class="meta-strip">
+            <div>Menunjukkan ${list.length} daripada ${allMine.length} tempahan saya</div>
+            <span class="click-hint">Klik baris untuk lihat detail pemohon ›</span>
+          </div>
+          <div class="card table-wrap"><table class="data-table">
+            <thead><tr><th>ID</th><th>Tarikh</th><th>Bilik</th><th>Masa &amp; Jam</th><th>Pemohon &amp; Tujuan</th><th>Jenis / Siri</th><th>Status</th></tr></thead>
+            <tbody>${list.length ? list.map(b => `<tr class="clickable-row" tabindex="0" data-action="open-detail" data-id="${escapeHtml(b.ID)}">
+              <td><span class="badge badge-code">${escapeHtml(b.ID)}</span></td>
+              <td><strong>${escapeHtml(b.Date)}</strong><div style="font-size:11px; color:var(--muted);">${DAY_NAMES[getDow(b.Date)]}</div></td>
+              <td><strong>${escapeHtml(b.Room)}</strong><div style="font-size:11px; color:var(--muted);">${escapeHtml(b.MainBlock)}</div></td>
+              <td><strong>${b.StartTime}–${b.EndTime}</strong><div style="font-size:11px; color:var(--muted);">${fmtHours(b.Hours)} jam</div></td>
+              <td><strong>${escapeHtml(b.Purpose)}</strong><div style="font-size:11.5px; color:var(--muted);">${escapeHtml(b.PIC)}${b.Unit ? ' · ' + escapeHtml(b.Unit) : ''}</div></td>
+              <td><span class="badge ${b.Recurrence === 'Weekly' ? 'badge-violet' : 'badge-gray'}">${escapeHtml(b.Recurrence === 'Once' ? 'Sekali' : b.Recurrence)}</span>${b.SeriesID ? `<div style="font-size:11px; color:var(--muted);">${escapeHtml(b.SeriesID)}</div>` : ''}</td>
+              <td><div class="status-cell-wrap">${approvalBadge(b.ApprovalStatus)}<span class="row-chevron" aria-hidden="true">›</span></div></td>
+            </tr>`).join('') : `<tr><td colspan="7"><div class="empty-state"><strong>Tiada tempahan ditemui</strong></div></td></tr>`}</tbody>
+          </table></div>
+        `;
+      }
+
+      /* B. SKRIN PENJAGA BILIK (PIC) */
+      function buildPicBarHtml() {
+        const allPend = getPendingCount('');
+        return `<div class="card pic-bar no-print">
+          <div class="pic-bar-title">Profil Penjaga Bilik (Pilih skop bilik seliaan)</div>
+          <div class="pic-chips">
+            <button type="button" class="pic-chip ${!state.picSelected ? 'active' : ''}" data-action="select-pic" data-pic="">
+              Semua PIC <span class="chip-meta">(55)</span>${allPend ? `<span class="pending-pill">${allPend}</span>` : ''}
+            </button>
+            ${ALL_PICS.map(p => {
+              const pend = getPendingCount(p);
+              return `<button type="button" class="pic-chip ${state.picSelected === p ? 'active' : ''}" data-action="select-pic" data-pic="${escapeHtml(p)}" title="${escapeHtml(p)}">
+                ${escapeHtml(shortPicLabel(p))} <span class="chip-meta">(${getPicRoomTitles(p).size})</span>${pend ? `<span class="pending-pill">${pend}</span>` : ''}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }
+
+      function buildPicOpsHtml() {
+        const roomSet = getPicRoomTitles(state.picSelected);
+        const scoped = state.bookings.filter(b => roomSet.has(b.Room));
+        const q = state.picOpsSearch.trim().toLowerCase();
+        const filtered = scoped.filter(b => {
+          if (state.picOpsStatus !== 'all' && b.ApprovalStatus !== state.picOpsStatus) return false;
+          if (state.picOpsRecur !== 'all' && b.Recurrence !== state.picOpsRecur) return false;
+          if (state.picOpsDate && b.Date !== state.picOpsDate) return false;
+          if (q && ![b.ID, b.SeriesID, b.Room, b.Purpose, b.PIC, b.Unit, b.MainBlock].join(' ').toLowerCase().includes(q)) return false;
+          return true;
+        }).sort((a, b) => (a.ApprovalStatus === 'Menunggu' ? -1 : 1) - (b.ApprovalStatus === 'Menunggu' ? -1 : 1) || a.Date.localeCompare(b.Date));
+
+        const totalHrs = scoped.filter(b => b.ApprovalStatus !== 'Ditolak').reduce((s, b) => s + Number(b.Hours || 0), 0);
+        return `
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Bilik Seliaan</div><div class="kpi-val">${roomSet.size}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Menunggu Pengesahan</div><div class="kpi-val" style="color:var(--orange);">${scoped.filter(b => b.ApprovalStatus === 'Menunggu').length}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Disahkan</div><div class="kpi-val" style="color:var(--green);">${scoped.filter(b => b.ApprovalStatus === 'Disahkan').length}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Ditolak</div><div class="kpi-val" style="color:var(--red);">${scoped.filter(b => b.ApprovalStatus === 'Ditolak').length}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Jumlah Jam</div><div class="kpi-val">${fmtHours(totalHrs)}</div></div>
+          </div>
+          <div class="card toolbar">
+            <div class="field"><label>Status</label><select class="select" data-bind="picOpsStatus">
+              <option value="all" ${state.picOpsStatus === 'all' ? 'selected' : ''}>Semua</option>
+              <option value="Menunggu" ${state.picOpsStatus === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+              <option value="Disahkan" ${state.picOpsStatus === 'Disahkan' ? 'selected' : ''}>Disahkan</option>
+              <option value="Ditolak" ${state.picOpsStatus === 'Ditolak' ? 'selected' : ''}>Ditolak</option>
+            </select></div>
+            <div class="field"><label>Jenis</label><select class="select" data-bind="picOpsRecur">
+              <option value="all" ${state.picOpsRecur === 'all' ? 'selected' : ''}>Semua</option>
+              <option value="Once" ${state.picOpsRecur === 'Once' ? 'selected' : ''}>Sekali</option>
+              <option value="Daily" ${state.picOpsRecur === 'Daily' ? 'selected' : ''}>Daily</option>
+              <option value="Weekly" ${state.picOpsRecur === 'Weekly' ? 'selected' : ''}>Weekly</option>
+            </select></div>
+            <div class="field" style="min-width:auto;"><label>Tarikh</label>
+              <div class="date-nav">
+                <input class="input" type="date" value="${state.picOpsDate}" data-bind="picOpsDate" />
+                <button type="button" class="btn btn-secondary btn-sm" data-action="set-pic-date" data-date="">Semua</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="set-pic-date" data-date="2026-12-21">21 Dis</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="set-pic-date" data-date="2026-12-22">22 Dis</button>
+              </div>
+            </div>
+            <div class="field grow"><label>Carian</label><input class="input" type="search" value="${escapeHtml(state.picOpsSearch)}" data-bind="picOpsSearch" placeholder="ID, SeriesID, bilik, nama pemohon, unit, tujuan..." /></div>
+          </div>
+          <div class="meta-strip">
+            <div>Menunjukkan ${filtered.length} tempahan bilik seliaan</div>
+            <span class="click-hint">Klik baris untuk lihat detail pemohon &amp; buat pengesahan ›</span>
+          </div>
+          <div class="card table-wrap"><table class="data-table">
+            <thead><tr><th>ID</th><th>Tarikh</th><th>Bilik</th><th>Masa &amp; Jam</th><th>Pemohon &amp; Tujuan</th><th>Jenis / Siri</th><th>Status</th></tr></thead>
+            <tbody>${filtered.length ? filtered.map(b => `<tr class="clickable-row" tabindex="0" data-action="open-detail" data-id="${escapeHtml(b.ID)}">
+              <td><span class="badge badge-code">${escapeHtml(b.ID)}</span></td>
+              <td><strong>${escapeHtml(b.Date)}</strong><div style="font-size:11px; color:var(--muted);">${DAY_NAMES[getDow(b.Date)]}</div></td>
+              <td><strong>${escapeHtml(b.Room)}</strong><div style="font-size:11px; color:var(--muted);">${escapeHtml(b.MainBlock)}</div></td>
+              <td><strong>${b.StartTime}–${b.EndTime}</strong><div style="font-size:11px; color:var(--muted);">${fmtHours(b.Hours)} jam</div></td>
+              <td><strong>${escapeHtml(b.Purpose)}</strong><div style="font-size:11.5px; color:var(--muted);">${escapeHtml(b.PIC)}${b.Unit ? ' · ' + escapeHtml(b.Unit) : ''}</div></td>
+              <td><span class="badge ${b.Recurrence === 'Weekly' ? 'badge-violet' : 'badge-gray'}">${escapeHtml(b.Recurrence === 'Once' ? 'Sekali' : b.Recurrence)}</span>${b.SeriesID ? `<div style="font-size:11px; color:var(--muted);">${escapeHtml(b.SeriesID)}</div>` : ''}</td>
+              <td><div class="status-cell-wrap">${approvalBadge(b.ApprovalStatus)}<span class="row-chevron" aria-hidden="true">›</span></div></td>
+            </tr>`).join('') : `<tr><td colspan="7"><div class="empty-state"><strong>Tiada tempahan dalam skop ini</strong></div></td></tr>`}</tbody>
+          </table></div>
+        `;
+      }
+
+      function buildPicRoomsHtml() {
+        const roomSet = getPicRoomTitles(state.picSelected);
+        const q = state.picRoomSearch.trim().toLowerCase();
+        const rooms = getAllRooms().filter(r => roomSet.has(r.title) && (!q || [r.code, r.title, r.driveTitle, r.mainBlock, r.desc].join(' ').toLowerCase().includes(q)));
+        return `
+          <div class="card toolbar"><div class="field grow"><label>Cari Bilik Seliaan</label><input class="input" type="search" value="${escapeHtml(state.picRoomSearch)}" data-bind="picRoomSearch" placeholder="Kod, nama bilik, kemudahan..." /></div></div>
+          <div class="room-grid">${rooms.map(r => {
+            const isMaint = r.status === 'Penyelenggaraan';
+            const facs = parseFacilityBadges(r.desc);
+            return `<article class="room-card ${isMaint ? 'is-maint' : ''}">
+              <div class="room-head">
+                <div><div class="room-title"><span class="badge badge-code">${escapeHtml(r.code)}</span> ${escapeHtml(r.title)}</div><div class="room-sub">${escapeHtml(r.mainBlock)}</div></div>
+                <span class="badge ${isMaint ? 'badge-red' : 'badge-green'}">${escapeHtml(r.status)}</span>
+              </div>
+              ${r.maintNote ? `<div class="room-maint-note">Nota: ${escapeHtml(r.maintNote)}</div>` : ''}
+              ${facs.length ? `<div class="room-meta"><div class="room-fac">${facs.map(f => `<span class="badge ${f.cls}">${escapeHtml(f.text)}</span>`).join('')}</div></div>` : ''}
+              <div class="room-foot">
+                <button type="button" class="btn ${isMaint ? 'btn-success' : 'btn-amber-outline'} btn-xs" data-action="open-room-edit" data-room="${escapeHtml(r.title)}">${isMaint ? 'Aktifkan / Edit' : 'Selenggara / Kemudahan'}</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-action="quick-book" data-room="${escapeHtml(r.title)}" data-date="${DEFAULT_DATE}" data-start="08:00" data-end="09:00" data-mode="Daily" ${isMaint ? 'disabled' : ''}>Sekat Slot</button>
+              </div>
+            </article>`;
+          }).join('')}</div>
+        `;
+      }
+
+      function buildPicScheduleHtml() {
+        const roomSet = getPicRoomTitles(state.picSelected);
+        const rooms = getAllRooms().filter(r => roomSet.has(r.title));
+        const isWeekly = state.picSchedMode === 'Weekly';
+        const weekDates = getWeekDates(state.picSchedDate);
+        return `
+          <div class="card toolbar">
+            <div class="field" style="min-width:auto;"><label>Mod</label><div class="segmented">
+              <button type="button" class="seg-btn ${!isWeekly ? 'active' : ''}" data-action="set-pic-sched-mode" data-mode="Daily">Daily (08–18)</button>
+              <button type="button" class="seg-btn ${isWeekly ? 'active' : ''}" data-action="set-pic-sched-mode" data-mode="Weekly">Weekly (Isn–Aha)</button>
+            </div></div>
+            <div class="field" style="min-width:auto;"><label>Tarikh</label><div class="date-nav">
+              <button type="button" class="btn btn-secondary btn-sm" data-action="shift-pic-sched" data-delta="-1">◀</button>
+              <input class="input" type="date" value="${state.picSchedDate}" data-bind="picSchedDate" />
+              <button type="button" class="btn btn-secondary btn-sm" data-action="shift-pic-sched" data-delta="1">▶</button>
+            </div></div>
+          </div>
+          ${isWeekly
+            ? buildWeeklyTimelineHtml(rooms, state.bookings.filter(b => weekDates.includes(b.Date) && b.ApprovalStatus !== 'Ditolak'), weekDates)
+            : buildDailyTimelineHtml(rooms, state.bookings.filter(b => b.Date === state.picSchedDate && b.ApprovalStatus !== 'Ditolak'), state.picSchedDate)}
+        `;
+      }
+
+      /* C. SKRIN ADMIN */
+      function buildAdminSummaryHtml() {
+        const rooms = getAllRooms();
+        const totalRooms = rooms.length;
+        const activeRooms = rooms.filter(r => r.status === 'Aktif').length;
+        const totalHrs = state.bookings.filter(b => b.ApprovalStatus !== 'Ditolak').reduce((s, b) => s + Number(b.Hours || 0), 0);
+        const blockStats = BLOCK_ORDER.map(blk => {
+          const bR = rooms.filter(r => r.mainBlock === blk);
+          const bB = state.bookings.filter(b => b.MainBlock === blk && b.ApprovalStatus !== 'Ditolak');
+          const hrs = bB.reduce((s, b) => s + Number(b.Hours || 0), 0);
+          return { blk, rooms: bR.length, active: bR.filter(r => r.status === 'Aktif').length, bookings: bB.length, hours: hrs, pctR: (bR.length / totalRooms) * 100, pctH: totalHrs > 0 ? (hrs / totalHrs) * 100 : 0 };
+        });
+        const maxHrs = Math.max(1, ...blockStats.map(s => s.hours));
+        const maxRm = Math.max(1, ...blockStats.map(s => s.rooms));
+        const picStats = ALL_PICS.map(p => {
+          const pR = rooms.filter(r => r.pic === p);
+          const set = new Set(pR.map(r => r.title));
+          const pB = state.bookings.filter(b => set.has(b.Room) && b.ApprovalStatus !== 'Ditolak');
+          return { pic: p, rooms: pR.length, bookings: pB.length, hours: pB.reduce((s, b) => s + Number(b.Hours || 0), 0), pending: getPendingCount(p) };
+        });
+        const agg = {};
+        state.bookings.filter(b => b.ApprovalStatus !== 'Ditolak').forEach(b => {
+          if (!agg[b.Room]) agg[b.Room] = { room: b.Room, block: b.MainBlock, count: 0, hours: 0 };
+          agg[b.Room].count++; agg[b.Room].hours += Number(b.Hours || 0);
+        });
+        const topRooms = Object.values(agg).sort((a, b) => b.hours - a.hours).slice(0, 6);
+        const maxTop = Math.max(1, ...topRooms.map(x => x.hours));
+
+        return `
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Jumlah Bilik</div><div class="kpi-val">${totalRooms}</div><div class="kpi-sub">${activeRooms} Aktif · ${totalRooms - activeRooms} Selenggara</div></div>
+            <div class="kpi-card"><div class="kpi-label">Jumlah Tempahan</div><div class="kpi-val">${state.bookings.length}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Menunggu Pengesahan</div><div class="kpi-val" style="color:var(--orange);">${getPendingCount('')}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Jumlah Jam Terpakai</div><div class="kpi-val">${fmtHours(totalHrs)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Tempahan Berulang</div><div class="kpi-val">${state.bookings.filter(b => b.Recurrence !== 'Once').length}</div><div class="kpi-sub">${state.bookings.filter(b => b.Recurrence === 'Daily').length} Daily · ${state.bookings.filter(b => b.Recurrence === 'Weekly').length} Weekly</div></div>
+          </div>
+          <div class="card">
+            <div class="section-head"><h3 class="section-title">Ringkasan Mengikut MainBlock (Klik baris untuk tapis bilik)</h3></div>
+            <div class="table-wrap"><table class="data-table">
+              <thead><tr><th>MainBlock</th><th class="num">Jumlah Bilik</th><th class="num">Aktif</th><th class="num">Tempahan</th><th class="num">Jam</th><th class="num">% Daripada Bilik</th><th class="num">% Jam</th></tr></thead>
+              <tbody>${blockStats.map(s => `<tr class="clickable-row" data-action="admin-jump-block" data-block="${escapeHtml(s.blk)}">
+                <td><span class="dot" style="background:${BLOCK_COLORS[s.blk]}; margin-right:6px;"></span><strong>${escapeHtml(s.blk)}</strong></td>
+                <td class="num">${s.rooms}</td><td class="num">${s.active}</td><td class="num">${s.bookings}</td>
+                <td class="num">${fmtHours(s.hours)}</td><td class="num">${s.pctR.toFixed(1)}%</td><td class="num">${s.pctH.toFixed(1)}%</td>
+              </tr>`).join('')}</tbody>
+            </table></div>
+          </div>
+          <div class="two-col">
+            <div class="card"><div class="section-head"><h3 class="section-title">Jam Terpakai Mengikut MainBlock</h3></div>
+              <div class="section-body"><div class="bar-list">${blockStats.map(s => `<div class="bar-row"><div class="bar-label"><span>${escapeHtml(s.blk)}</span><span>${fmtHours(s.hours)} jam</span></div><div class="bar-track"><div class="bar-fill" style="width:${(s.hours / maxHrs) * 100}%; background:${BLOCK_COLORS[s.blk]};"></div></div></div>`).join('')}</div></div>
+            </div>
+            <div class="card"><div class="section-head"><h3 class="section-title">Taburan Bilik Mengikut MainBlock</h3></div>
+              <div class="section-body"><div class="bar-list">${blockStats.map(s => `<div class="bar-row"><div class="bar-label"><span>${escapeHtml(s.blk)}</span><span>${s.rooms} bilik</span></div><div class="bar-track"><div class="bar-fill" style="width:${(s.rooms / maxRm) * 100}%; background:${BLOCK_COLORS[s.blk]};"></div></div></div>`).join('')}</div></div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="card"><div class="section-head"><h3 class="section-title">Pecahan Mengikut PIC Bilik (Klik untuk buka skrin Penjaga Bilik)</h3></div>
+              <div class="table-wrap"><table class="data-table">
+                <thead><tr><th>PIC Bilik</th><th class="num">Bilik</th><th class="num">Temp.</th><th class="num">Jam</th><th class="num">Menunggu</th></tr></thead>
+                <tbody>${picStats.map(s => `<tr class="clickable-row" data-action="admin-jump-pic" data-pic="${escapeHtml(s.pic)}">
+                  <td style="font-size:12px;"><strong>${escapeHtml(shortPicLabel(s.pic))}</strong></td>
+                  <td class="num">${s.rooms}</td><td class="num">${s.bookings}</td><td class="num">${fmtHours(s.hours)}</td>
+                  <td class="num">${s.pending ? `<span class="badge badge-orange">${s.pending}</span>` : '0'}</td>
+                </tr>`).join('')}</tbody>
+              </table></div>
+            </div>
+            <div class="card"><div class="section-head"><h3 class="section-title">Bilik Paling Kerap Ditempah</h3></div>
+              <div class="section-body"><div class="bar-list">${topRooms.length ? topRooms.map(x => `<div class="bar-row"><div class="bar-label"><span>${escapeHtml(x.room)}</span><span>${fmtHours(x.hours)} jam · ${x.count}x</span></div><div class="bar-track"><div class="bar-fill" style="width:${(x.hours / maxTop) * 100}%; background:${BLOCK_COLORS[x.block] || '#2563eb'};"></div></div></div>`).join('') : '<div style="color:var(--muted);">Tiada data</div>'}</div></div>
+            </div>
+          </div>
+        `;
+      }
+
+      function getAdminFilteredBookings() {
+        const q = state.admSearch.trim().toLowerCase();
+        return state.bookings.filter(b => {
+          if (state.admOwner === 'mine' && b.IsMine !== 'Yes') return false;
+          if (state.admStatus !== 'all' && b.ApprovalStatus !== state.admStatus) return false;
+          if (state.admRecur !== 'all' && b.Recurrence !== state.admRecur) return false;
+          if (state.admBlock && b.MainBlock !== state.admBlock) return false;
+          if (state.admDate && b.Date !== state.admDate) return false;
+          if (q && ![b.ID, b.SeriesID, b.Room, b.MainBlock, b.Purpose, b.PIC, b.Unit, b.ApprovalStatus].join(' ').toLowerCase().includes(q)) return false;
+          return true;
+        }).sort((a, b) => a.Date.localeCompare(b.Date) || a.StartTime.localeCompare(b.StartTime));
+      }
+
+      function buildAdminAllBookingsHtml() {
+        const list = getAdminFilteredBookings();
+        return `
+          <div class="card toolbar">
+            <div class="field"><label>Pemilikan</label><select class="select" data-bind="admOwner">
+              <option value="all" ${state.admOwner === 'all' ? 'selected' : ''}>Semua</option>
+              <option value="mine" ${state.admOwner === 'mine' ? 'selected' : ''}>Saya</option>
+            </select></div>
+            <div class="field"><label>Status</label><select class="select" data-bind="admStatus">
+              <option value="all" ${state.admStatus === 'all' ? 'selected' : ''}>Semua</option>
+              <option value="Menunggu" ${state.admStatus === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+              <option value="Disahkan" ${state.admStatus === 'Disahkan' ? 'selected' : ''}>Disahkan</option>
+              <option value="Ditolak" ${state.admStatus === 'Ditolak' ? 'selected' : ''}>Ditolak</option>
+            </select></div>
+            <div class="field"><label>Jenis</label><select class="select" data-bind="admRecur">
+              <option value="all" ${state.admRecur === 'all' ? 'selected' : ''}>Semua</option>
+              <option value="Once" ${state.admRecur === 'Once' ? 'selected' : ''}>Once</option>
+              <option value="Daily" ${state.admRecur === 'Daily' ? 'selected' : ''}>Daily</option>
+              <option value="Weekly" ${state.admRecur === 'Weekly' ? 'selected' : ''}>Weekly</option>
+            </select></div>
+            <div class="field"><label>MainBlock</label><select class="select" data-bind="admBlock"><option value="">Semua Blok</option>${BLOCK_ORDER.map(blk => `<option value="${escapeHtml(blk)}" ${state.admBlock === blk ? 'selected' : ''}>${escapeHtml(blk)}</option>`).join('')}</select></div>
+            <div class="field"><label>Tarikh</label><input class="input" type="date" value="${state.admDate}" data-bind="admDate" /></div>
+            <div class="field grow"><label>Carian</label><input class="input" type="search" value="${escapeHtml(state.admSearch)}" data-bind="admSearch" placeholder="ID, bilik, pemohon, unit, tujuan..." /></div>
+          </div>
+          <div class="action-bar no-print">
+            <span class="click-hint">Klik baris untuk lihat detail pemohon &amp; urus tempahan ›</span>
+            <div class="action-group">
+              <button type="button" class="btn btn-primary btn-sm" data-action="open-new-booking">+ Tempahan</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportCsv">Eksport CSV</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">Sandaran JSON</button>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">Import JSON<input type="file" id="importJsonInput" accept="application/json,.json" class="sr-only" /></label>
+              <button type="button" class="btn btn-danger-outline btn-sm" data-action="open-reset">Reset Data Demo</button>
+            </div>
+          </div>
+          <div class="card table-wrap"><table class="data-table">
+            <thead><tr><th>ID</th><th>Tarikh</th><th>Bilik / Kod</th><th>MainBlock</th><th>Masa &amp; Jam</th><th>Pemohon &amp; Tujuan</th><th>Jenis / Siri</th><th>Status</th></tr></thead>
+            <tbody>${list.length ? list.map(b => {
+              const r = getRoom(b.Room);
+              return `<tr class="clickable-row" tabindex="0" data-action="open-detail" data-id="${escapeHtml(b.ID)}">
+                <td><span class="badge badge-code">${escapeHtml(b.ID)}</span></td>
+                <td><strong>${escapeHtml(b.Date)}</strong><div style="font-size:11px; color:var(--muted);">${DAY_NAMES[getDow(b.Date)]}</div></td>
+                <td><strong>${escapeHtml(b.Room)}</strong> ${r ? `<span class="badge badge-code">${escapeHtml(r.code)}</span>` : ''}</td>
+                <td><span class="badge badge-block">${escapeHtml(b.MainBlock)}</span></td>
+                <td><strong>${b.StartTime}–${b.EndTime}</strong><div style="font-size:11px; color:var(--muted);">${fmtHours(b.Hours)} jam</div></td>
+                <td><strong>${escapeHtml(b.Purpose)}</strong><div style="font-size:11.5px; color:var(--muted);">${escapeHtml(b.PIC)}${b.Unit ? ' · ' + escapeHtml(b.Unit) : ''}</div></td>
+                <td><span class="badge ${b.Recurrence === 'Weekly' ? 'badge-violet' : 'badge-gray'}">${escapeHtml(b.Recurrence === 'Once' ? 'Sekali' : b.Recurrence)}</span>${b.SeriesID ? `<div style="font-size:11px; color:var(--muted);">${escapeHtml(b.SeriesID)}</div>` : ''}</td>
+                <td><div class="status-cell-wrap">${approvalBadge(b.ApprovalStatus)}<span class="row-chevron" aria-hidden="true">›</span></div></td>
+              </tr>`;
+            }).join('') : `<tr><td colspan="8"><div class="empty-state"><strong>Tiada rekod tempahan</strong></div></td></tr>`}</tbody>
+          </table></div>
+        `;
+      }
+
+      function buildAdminRoomsHtml() {
+        const q = state.admRoomSearch.trim().toLowerCase();
+        const rooms = getAllRooms().filter(r => {
+          if (state.admRoomBlock && r.mainBlock !== state.admRoomBlock) return false;
+          if (state.admRoomPic && r.pic !== state.admRoomPic) return false;
+          if (state.admRoomStatus !== 'all' && r.status !== state.admRoomStatus) return false;
+          if (q && ![r.code, r.title, r.driveTitle, r.fullName, r.pic, r.desc].join(' ').toLowerCase().includes(q)) return false;
+          return true;
+        });
+        return `
+          <div class="card toolbar">
+            <div class="field"><label>MainBlock</label><select class="select" data-bind="admRoomBlock"><option value="">Semua Blok</option>${BLOCK_ORDER.map(b => `<option value="${escapeHtml(b)}" ${state.admRoomBlock === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}</select></div>
+            <div class="field"><label>PIC</label><select class="select" data-bind="admRoomPic"><option value="">Semua PIC</option>${ALL_PICS.map(p => `<option value="${escapeHtml(p)}" ${state.admRoomPic === p ? 'selected' : ''}>${escapeHtml(shortPicLabel(p))}</option>`).join('')}</select></div>
+            <div class="field"><label>Status</label><select class="select" data-bind="admRoomStatus">
+              <option value="all" ${state.admRoomStatus === 'all' ? 'selected' : ''}>Semua</option>
+              <option value="Aktif" ${state.admRoomStatus === 'Aktif' ? 'selected' : ''}>Aktif</option>
+              <option value="Penyelenggaraan" ${state.admRoomStatus === 'Penyelenggaraan' ? 'selected' : ''}>Penyelenggaraan</option>
+            </select></div>
+            <div class="field grow"><label>Carian</label><input class="input" type="search" value="${escapeHtml(state.admRoomSearch)}" data-bind="admRoomSearch" placeholder="Kod R01–R55, nama, PIC..." /></div>
+            <div class="field" style="min-width:auto;"><label>&nbsp;</label><button type="button" class="btn btn-secondary btn-sm" id="btnExportRoomsCsv" style="height:36px;">Eksport Senarai Bilik CSV</button></div>
+          </div>
+          <div class="card table-wrap"><table class="data-table">
+            <thead><tr><th>Kod</th><th>Title / Alias</th><th>Nama Penuh &amp; Laluan</th><th>MainBlock</th><th>PIC Bilik</th><th>Kemudahan &amp; Nota</th><th>Status</th><th class="no-print">Urus</th></tr></thead>
+            <tbody>${rooms.map(r => `<tr>
+              <td><span class="badge badge-code">${escapeHtml(r.code)}</span></td>
+              <td><strong>${escapeHtml(r.title)}</strong>${r.driveTitle !== r.title ? `<div style="font-size:11px; color:var(--muted);">${escapeHtml(r.driveTitle)}</div>` : ''}</td>
+              <td>${escapeHtml(r.fullName)}<div style="font-size:10.5px; color:var(--muted);"><code>${escapeHtml(r.path)}</code></div></td>
+              <td><span class="badge badge-block">${escapeHtml(r.mainBlock)}</span></td>
+              <td style="font-size:11.5px;">${escapeHtml(r.pic)}</td>
+              <td style="font-size:11.5px;">${escapeHtml(r.desc || '—')}${r.maintNote ? `<div style="color:var(--red); font-weight:600;">Nota: ${escapeHtml(r.maintNote)}</div>` : ''}</td>
+              <td><span class="badge ${r.status === 'Penyelenggaraan' ? 'badge-red' : 'badge-green'}">${escapeHtml(r.status)}</span></td>
+              <td class="no-print"><button type="button" class="btn btn-secondary btn-xs" data-action="open-room-edit" data-room="${escapeHtml(r.title)}">Edit Bilik</button></td>
+            </tr>`).join('')}</tbody>
+          </table></div>
+        `;
+      }
+
+      function buildAdminSettingsHtml() {
+        const logs = state.logs.filter(l => state.logRoleFilter === 'all' || l.role === state.logRoleFilter);
+        return `
+          <div class="two-col" style="margin-top:0; margin-bottom:14px;">
+            <div class="card">
+              <div class="section-head"><h3 class="section-title">Tetapan Pengesahan Tempahan</h3></div>
+              <div class="section-body" style="display:flex; flex-direction:column; gap:12px;">
+                <label class="check-label">
+                  <input type="checkbox" id="setRequireApproval" ${state.settings.requireApproval ? 'checked' : ''} />
+                  Manual — Perlukan pengesahan (status awal: <strong>Menunggu</strong>). Nyah-tanda untuk <strong>Automatik — Terus Disahkan</strong>.
+                </label>
+                <div class="field"><label for="setStaffName">Nama Pengguna Staf Semasa</label><input class="input" type="text" id="setStaffName" value="${escapeHtml(state.settings.staffName)}" /></div>
+                <div><button type="button" class="btn btn-primary btn-sm" id="btnSaveSettings">Simpan Tetapan</button></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-head"><h3 class="section-title">Nota Storan &amp; Privasi</h3></div>
+              <div class="section-body" style="font-size:13px; color:var(--muted);">
+                Semua data disimpan di dalam <code>localStorage</code> menggunakan kunci versi <code>pasum_pps_v5_*</code>. Medan <code>keyStatus</code> daripada sandaran JSON lama akan diabaikan secara automatik semasa import.
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-head">
+              <h3 class="section-title">Log Audit (${state.logs.length} rekod)</h3>
+              <div class="action-group no-print">
+                <select class="select" style="width:150px; height:32px;" data-bind="logRoleFilter">
+                  <option value="all" ${state.logRoleFilter === 'all' ? 'selected' : ''}>Semua Peranan</option>
+                  <option value="Staf" ${state.logRoleFilter === 'Staf' ? 'selected' : ''}>Staf</option>
+                  <option value="Penjaga Bilik" ${state.logRoleFilter === 'Penjaga Bilik' ? 'selected' : ''}>Penjaga Bilik</option>
+                  <option value="Admin" ${state.logRoleFilter === 'Admin' ? 'selected' : ''}>Admin</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-xs" id="btnExportLogsCsv">Eksport Log CSV</button>
+                <button type="button" class="btn btn-danger-outline btn-xs" id="btnClearLogs">Kosongkan Log</button>
+              </div>
+            </div>
+            <div class="table-wrap"><table class="data-table">
+              <thead><tr><th>Tarikh / Masa</th><th>Peranan</th><th>Pelakon</th><th>Tindakan</th><th>Butiran</th></tr></thead>
+              <tbody>${logs.length ? logs.map(l => `<tr>
+                <td style="white-space:nowrap; font-size:12px;">${escapeHtml(l.ts)}</td>
+                <td><span class="badge badge-gray">${escapeHtml(l.role)}</span></td>
+                <td>${escapeHtml(l.actor)}</td>
+                <td><strong>${escapeHtml(l.action)}</strong></td>
+                <td style="font-size:12px;">${escapeHtml(l.detail)}</td>
+              </tr>`).join('') : `<tr><td colspan="5"><div class="empty-state"><strong>Tiada log</strong></div></td></tr>`}</tbody>
+            </table></div>
+          </div>
+        `;
+      }
+
+      /* MODAL & SCROLL LOCK */
+      function syncBodyScrollLock() {
+        const anyOpen = Boolean(document.querySelector('.modal-backdrop.open'));
+        document.documentElement.classList.toggle('modal-open', anyOpen);
+        document.body.classList.toggle('modal-open', anyOpen);
+        document.documentElement.style.overflow = anyOpen ? 'hidden' : '';
+        document.body.style.overflow = anyOpen ? 'hidden' : '';
+      }
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('open');
+        const body = el.querySelector('.modal-body');
+        if (body) body.scrollTop = 0;
+        syncBodyScrollLock();
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        syncBodyScrollLock();
+      }
+
+      /* POPUP DETAIL PEMOHON (#detailModal) */
+      function openDetailModal(id) {
+        const b = state.bookings.find(x => x.ID === id);
+        if (!b) return;
+        state.pendingDetailId = b.ID;
+        const r = getRoom(b.Room);
+        const recLabel = b.Recurrence === 'Once' ? 'Sekali' : b.Recurrence;
+        const seriesItems = b.SeriesID ? state.bookings.filter(x => x.SeriesID === b.SeriesID).sort((a, b2) => a.Date.localeCompare(b2.Date)) : [];
+        const seriesTotalHrs = seriesItems.reduce((s, x) => s + Number(x.Hours || 0), 0);
+
+        document.getElementById('detailModalTitle').innerHTML = `
+          <span class="badge badge-code">${escapeHtml(b.ID)}</span>
+          ${approvalBadge(b.ApprovalStatus)}
+          <span class="badge ${b.Recurrence === 'Weekly' ? 'badge-violet' : 'badge-gray'}">${escapeHtml(recLabel)}${b.SeriesID ? ' · ' + escapeHtml(b.SeriesID) : ''}</span>
+        `;
+
+        const showRoomPic = state.role === 'pic' || state.role === 'admin';
+        const aliasHtml = r && r.driveTitle !== r.title ? ` <span style="color:var(--muted); font-weight:500;">(Drive: ${escapeHtml(r.driveTitle)})</span>` : '';
+        const facs = r ? parseFacilityBadges(r.desc) : [];
+
+        document.getElementById('detailModalBody').innerHTML = `
+          <div class="detail-section">
+            <div class="detail-section-head">Maklumat Pemohon</div>
+            <div class="detail-grid">
+              <div class="detail-item"><span class="detail-label">Nama Pemohon</span><span class="detail-val">${escapeHtml(b.PIC || '—')}</span></div>
+              <div class="detail-item"><span class="detail-label">Kategori Pemohon</span><span class="detail-val"><span class="badge ${b.IsMine === 'Yes' ? 'badge-amber' : 'badge-gray'}">${b.IsMine === 'Yes' ? 'Tempahan Saya' : 'Pengguna Lain'}</span></span></div>
+              <div class="detail-item"><span class="detail-label">Unit / Bahagian / Fakulti</span><span class="detail-val">${escapeHtml(b.Unit || '—')}</span></div>
+              <div class="detail-item"><span class="detail-label">No. Telefon / Samb.</span><span class="detail-val">${escapeHtml(b.Phone || '—')}</span></div>
+              <div class="detail-item full"><span class="detail-label">E-mel Pemohon</span><span class="detail-val">${escapeHtml(b.Email || '—')}</span></div>
+              <div class="detail-item full"><span class="detail-label">Tujuan Tempahan</span><span class="detail-val">${escapeHtml(b.Purpose || '—')}</span></div>
+              <div class="detail-item full"><span class="detail-label">Catatan Tambahan</span><span class="detail-val">${escapeHtml(b.Notes || '—')}</span></div>
+            </div>
+            ${b.ApprovalStatus === 'Ditolak' ? `<div class="reject-box">Sebab Penolakan: ${escapeHtml(b.RejectReason || 'Tiada sebab dinyatakan.')}</div>` : ''}
+          </div>
+
+          <div class="detail-section">
+            <div class="detail-section-head">Maklumat Bilik &amp; Jadual</div>
+            <div class="detail-grid">
+              <div class="detail-item full"><span class="detail-label">Bilik</span><span class="detail-val">${r ? `<span class="badge badge-code">${escapeHtml(r.code)}</span> ` : ''}${escapeHtml(b.Room)}${aliasHtml}</span></div>
+              <div class="detail-item"><span class="detail-label">Nama Penuh</span><span class="detail-val">${escapeHtml(r ? r.fullName : '—')}</span></div>
+              <div class="detail-item"><span class="detail-label">MainBlock</span><span class="detail-val"><span class="badge badge-block">${escapeHtml(b.MainBlock)}</span></span></div>
+              <div class="detail-item"><span class="detail-label">Tarikh &amp; Hari</span><span class="detail-val">${escapeHtml(formatDateMY(b.Date))}</span></div>
+              <div class="detail-item"><span class="detail-label">Masa &amp; Tempoh</span><span class="detail-val">${escapeHtml(b.StartTime)} – ${escapeHtml(b.EndTime)} (${fmtHours(b.Hours)} jam)</span></div>
+              <div class="detail-item full"><span class="detail-label">Kapasiti &amp; Kemudahan</span><span class="detail-val">${facs.length ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:2px;">${facs.map(f => `<span class="badge ${f.cls}">${escapeHtml(f.text)}</span>`).join('')}</div>` : '—'}</span></div>
+              ${showRoomPic ? `<div class="detail-item full"><span class="detail-label">PIC Bilik Seliaan</span><span class="detail-val">${escapeHtml(r ? r.pic : '—')}</span></div>` : ''}
+            </div>
+          </div>
+
+          ${seriesItems.length >= 2 ? `<div class="detail-section">
+            <div class="detail-section-head"><span>Siri Berulang (${escapeHtml(b.SeriesID)} · ${seriesItems.length} sesi)</span><span>Jumlah: ${fmtHours(seriesTotalHrs)} jam</span></div>
+            <div class="series-list">${seriesItems.map(s => s.ID === b.ID
+              ? `<span class="series-chip current">${escapeHtml(s.ID)} · ${escapeHtml(formatDateShort(s.Date))}</span>`
+              : `<button type="button" class="series-chip" data-action="open-detail" data-id="${escapeHtml(s.ID)}">${escapeHtml(s.ID)} · ${escapeHtml(formatDateShort(s.Date))}</button>`
+            ).join('')}</div>
+          </div>` : ''}
+        `;
+
+        let leftBtns = '';
+        let rightBtns = `<button type="button" class="btn btn-secondary btn-sm" data-close="detailModal">Tutup</button>`;
+        if (state.role === 'pic' || state.role === 'admin') {
+          leftBtns = `
+            <button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-booking" data-id="${escapeHtml(b.ID)}">Padam</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="edit-booking" data-id="${escapeHtml(b.ID)}">Edit</button>
+          `;
+          rightBtns = `
+            <button type="button" class="btn btn-secondary btn-sm" data-close="detailModal">Tutup</button>
+            ${b.ApprovalStatus !== 'Ditolak' ? `<button type="button" class="btn btn-danger btn-sm" data-action="open-reject" data-id="${escapeHtml(b.ID)}">Tolak</button>` : ''}
+            ${b.ApprovalStatus !== 'Disahkan' ? `<button type="button" class="btn btn-success btn-sm" data-action="approve-booking" data-id="${escapeHtml(b.ID)}">Sahkan</button>` : ''}
+          `;
+        } else if (b.IsMine === 'Yes') {
+          leftBtns = `<button type="button" class="btn btn-danger-outline btn-sm" data-action="delete-booking" data-id="${escapeHtml(b.ID)}">Padam</button>`;
+          rightBtns = `
+            <button type="button" class="btn btn-secondary btn-sm" data-close="detailModal">Tutup</button>
+            <button type="button" class="btn btn-primary btn-sm" data-action="edit-booking" data-id="${escapeHtml(b.ID)}">Edit</button>
+          `;
+        }
+        document.getElementById('detailModalFooter').innerHTML = `<div style="display:flex; gap:6px; flex-wrap:wrap;">${leftBtns}</div><div style="display:flex; gap:6px; flex-wrap:wrap;">${rightBtns}</div>`;
+        openModal('detailModal');
+      }
+
+      /* BORANG TEMPAHAN */
+      function populateStaticModalSelects() {
+        const fRoom = document.getElementById('fRoom');
+        if (!fRoom) return; // Guard against missing select element
+        fRoom.innerHTML = '';
+        BLOCK_ORDER.forEach(blk => {
+          const grp = document.createElement('optgroup'); grp.label = blk;
+          MASTER_ROOMS.filter(r => r.mainBlock === blk).forEach(r => {
+            const opt = document.createElement('option'); opt.value = r.title;
+            opt.textContent = `[${r.code}] ${r.title}${r.driveTitle !== r.title ? ' / ' + r.driveTitle : ''}`;
+            grp.appendChild(opt);
+          });
+          fRoom.appendChild(grp);
+        });
+        const rePic = document.getElementById('rePic');
+        if (rePic) rePic.innerHTML = ALL_PICS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+        const reMainBlock = document.getElementById('reMainBlock');
+        if (reMainBlock) reMainBlock.innerHTML = BLOCK_ORDER.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      }
+
+      function openNewBookingModal(prefill) {
+        const p = prefill || {};
+        state.modal.editId = null; state.modal.sourceRole = state.role;
+        state.modal.recurrence = p.mode === 'Weekly' ? 'Weekly' : 'Daily';
+        const d = p.date || (state.role === 'pic' ? state.picSchedDate : state.stafDate);
+        state.modal.weeklyDays = [getDow(d)];
+
+        document.getElementById('bookingModalTitle').textContent = `Tempahan Baharu (${nextId('B', state.bookings.map(b => b.ID))})`;
+        document.getElementById('fRoom').value = p.room || MASTER_ROOMS[0].title;
+        document.getElementById('fDate').value = d;
+        document.getElementById('fEndDate').value = addDaysYMD(d, 27);
+        document.getElementById('fStart').value = p.start || '08:00';
+        document.getElementById('fEnd').value = p.end || '09:00';
+        document.getElementById('fDailyCount').value = '1';
+        document.getElementById('fSkipWeekends').checked = true;
+        document.getElementById('fSkipConflicts').checked = false;
+        document.getElementById('fPurpose').value = '';
+        document.getElementById('fPic').value = state.role === 'staf' ? state.settings.staffName : (state.role === 'pic' ? 'Penjaga Bilik' : 'Admin');
+        document.getElementById('fUnit').value = '';
+        document.getElementById('fPhone').value = '';
+        document.getElementById('fEmail').value = '';
+        document.getElementById('fNotes').value = '';
+        document.getElementById('fIsMine').checked = state.role === 'staf';
+        document.getElementById('fRecurWrap').style.display = 'flex';
+        document.getElementById('fDeleteBtn').style.display = 'none';
+        document.getElementById('fEditInfo').style.display = 'none';
+        syncModalButtons(); updateModalLive(); openModal('bookingModal');
+      }
+
+      function openEditBookingModal(id) {
+        const b = state.bookings.find(x => x.ID === id);
+        if (!b) return;
+        closeModal('detailModal');
+        state.modal.editId = id; state.modal.sourceRole = state.role;
+        document.getElementById('bookingModalTitle').textContent = `Edit Tempahan (${b.ID})`;
+        document.getElementById('fRoom').value = b.Room;
+        document.getElementById('fDate').value = b.Date;
+        document.getElementById('fStart').value = b.StartTime;
+        document.getElementById('fEnd').value = b.EndTime;
+        document.getElementById('fPurpose').value = b.Purpose;
+        document.getElementById('fPic').value = b.PIC;
+        document.getElementById('fUnit').value = b.Unit || '';
+        document.getElementById('fPhone').value = b.Phone || '';
+        document.getElementById('fEmail').value = b.Email || '';
+        document.getElementById('fNotes').value = b.Notes || '';
+        document.getElementById('fIsMine').checked = b.IsMine === 'Yes';
+        document.getElementById('fRecurWrap').style.display = 'none';
+        document.getElementById('fEndDateWrap').style.display = 'none';
+        document.getElementById('fDailyOpts').style.display = 'none';
+        document.getElementById('fWeeklyOpts').style.display = 'none';
+        document.getElementById('fSeriesWrap').style.display = 'none';
+        document.getElementById('fDeleteBtn').style.display = 'inline-flex';
+        const btn = document.getElementById('fSubmitBtn');
+        btn.className = 'btn btn-primary'; btn.textContent = 'Kemaskini Tempahan';
+        const info = document.getElementById('fEditInfo');
+        info.style.display = b.SeriesID ? 'block' : 'none';
+        info.textContent = b.SeriesID ? `Sebahagian daripada siri ${b.Recurrence} (${b.SeriesID}).` : '';
+        syncModalButtons(); updateModalLive(); openModal('bookingModal');
+      }
+
+      function syncModalButtons() {
+        if (state.modal.editId) return;
+        const isW = state.modal.recurrence === 'Weekly';
+        document.getElementById('modalModeToggle').dataset.mode = isW ? 'Weekly' : 'Daily';
+        document.querySelectorAll('[data-recur]').forEach(btn => btn.classList.toggle('active', btn.dataset.recur === state.modal.recurrence));
+        document.getElementById('fModeBadge').className = 'badge ' + (isW ? 'badge-violet' : 'badge-block');
+        document.getElementById('fModeBadge').textContent = isW ? 'Slot Hari & Waktu Berulang' : 'Tempahan Mengikut Hari';
+        document.getElementById('fModeDesc').textContent = isW ? 'Weekly — Pilih bilik, masa, tarikh mula, tarikh akhir dan hari berulang.' : 'Daily — Tempahan 1 hari atau beberapa hari berturut-turut.';
+        document.getElementById('fEndDateWrap').style.display = isW ? 'flex' : 'none';
+        document.getElementById('fDailyOpts').style.display = isW ? 'none' : 'flex';
+        document.getElementById('fWeeklyOpts').style.display = isW ? 'flex' : 'none';
+        document.querySelectorAll('#fWeekdayChips [data-dow]').forEach(c => c.classList.toggle('active', state.modal.weeklyDays.includes(parseInt(c.dataset.dow, 10))));
+        const btn = document.getElementById('fSubmitBtn');
+        btn.className = 'btn ' + (isW ? 'btn-violet' : 'btn-primary');
+        btn.textContent = isW ? 'Simpan Tempahan Weekly' : 'Simpan Tempahan Daily';
+      }
+
+      function computeSeriesDates() {
+        const sStr = document.getElementById('fDate').value;
+        const sDt = parseYMD(sStr);
+        if (!sDt) return { dates: [], error: 'Sila pilih Tarikh Mula.' };
+        if (state.modal.editId) return { dates: [sStr], error: '' };
+        const dates = [];
+        if (state.modal.recurrence === 'Daily') {
+          const count = Math.min(100, Math.max(1, parseInt(document.getElementById('fDailyCount').value, 10) || 1));
+          const skipWk = document.getElementById('fSkipWeekends').checked;
+          if (count === 1) return { dates: [sStr], error: '' };
+          let off = 0;
+          while (dates.length < count && off < 400) {
+            const d = addDaysYMD(sStr, off);
+            if (!skipWk || (getDow(d) !== 0 && getDow(d) !== 6)) dates.push(d);
+            off++;
+          }
+          return { dates, error: '' };
+        }
+        const eDt = parseYMD(document.getElementById('fEndDate').value);
+        if (!eDt || eDt < sDt) return { dates: [], error: 'Tarikh Akhir mesti sama atau selepas Tarikh Mula.' };
+        if (!state.modal.weeklyDays.length) return { dates: [], error: 'Pilih sekurang-kurangnya satu hari berulang.' };
+        let cur = new Date(sDt.getFullYear(), sDt.getMonth(), sDt.getDate(), 12, 0, 0), guard = 0;
+        while (cur <= eDt && guard < 1500 && dates.length < MAX_WEEKLY_SESSIONS) {
+          if (state.modal.weeklyDays.includes(cur.getDay())) dates.push(formatYMD(cur));
+          cur.setDate(cur.getDate() + 1); guard++;
+        }
+        return { dates, error: '' };
+      }
+
+      function updateModalLive() {
+        const room = getRoom(document.getElementById('fRoom').value);
+        const start = document.getElementById('fStart').value;
+        const end = document.getElementById('fEnd').value;
+        const hours = calcHours(start, end);
+        const skipConflicts = document.getElementById('fSkipConflicts').checked;
+        const series = computeSeriesDates();
+
+        document.getElementById('fHoursDisplay').textContent = hours > 0 ? `${fmtHours(hours)} jam` : 'Masa tidak sah';
+        const hint = document.getElementById('fRoomHint');
+        if (room) {
+          const isMaint = room.status === 'Penyelenggaraan';
+          hint.className = 'form-full room-hint show' + (isMaint ? ' maint' : '');
+          const picTxt = state.modal.sourceRole === 'staf' ? '' : ` · PIC: ${shortPicLabel(room.pic)}`;
+          hint.textContent = isMaint
+            ? `AMARAN: [${room.code}] ${room.title} berstatus PENYELENGGARAAN${room.maintNote ? ' (' + room.maintNote + ')' : ''}.`
+            : `[${room.code}] ${room.mainBlock}${room.desc ? ' · ' + room.desc : ''}${picTxt}`;
+        }
+
+        // Removed leftover unused SLOTS_2H reference that caused ReferenceError
+        document.getElementById('fSlotPicker').innerHTML = SLOTS_1H.map(sl => {
+          const isSel = isOverlap(sl.start, sl.end, start, end);
+          const hit = room && series.dates.some(d => findConflict(d, room.title, sl.start, sl.end, state.modal.editId));
+          return `<button type="button" class="picker-btn ${isSel ? 'selected' : (hit ? 'conflict' : 'free')}" data-pick-start="${sl.start}" data-pick-end="${sl.end}">${sl.label}<div style="font-size:10px; opacity:0.86;">${hit ? 'Bertindih' : 'Kosong'}</div></button>`;
+        }).join('');
+
+        const items = series.dates.map(d => ({ date: d, conflict: (room && hours > 0) ? findConflict(d, room.title, start, end, state.modal.editId) : null }));
+        const conflicts = items.filter(x => x.conflict);
+        const valids = items.filter(x => !x.conflict);
+        const isW = !state.modal.editId && state.modal.recurrence === 'Weekly';
+        const showSeries = !state.modal.editId && (isW || items.length > 1);
+
+        if (isW) {
+          const dayLbl = state.modal.weeklyDays.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY_NAMES[d]).join(', ');
+          document.getElementById('fWeeklySummaryPill').textContent = series.error || `${room ? room.title : '—'} · ${dayLbl} · ${start}–${end} · ${items.length} sesi (${fmtHours(items.length * hours)} jam)`;
+        }
+        document.getElementById('fSeriesWrap').style.display = showSeries ? 'flex' : 'none';
+        if (showSeries) {
+          document.getElementById('fSeriesMeta').textContent = `Pratonton Siri: ${items.length} sesi (${valids.length} tersedia · ${conflicts.length} bertindih)`;
+          document.getElementById('fSeriesPreview').innerHTML = items.map(it => `<div class="preview-item ${it.conflict ? 'conflict' : ''}"><span><strong>${formatDateShort(it.date)}</strong></span>${it.conflict ? `<span class="badge badge-red">Bertindih (${escapeHtml(it.conflict.ID)})</span>` : `<span class="badge badge-green">Tersedia</span>`}</div>`).join('');
+        }
+
+        const stEl = document.getElementById('fConflictStatus');
+        const btn = document.getElementById('fSubmitBtn');
+        if (!state.modal.editId && room && room.status === 'Penyelenggaraan') { stEl.className = 'alert-box alert-err'; stEl.textContent = 'Bilik sedang dalam penyelenggaraan.'; btn.disabled = true; }
+        else if (hours <= 0) { stEl.className = 'alert-box alert-err'; stEl.textContent = 'Masa tamat mesti selepas masa mula.'; btn.disabled = true; }
+        else if (series.error || !items.length) { stEl.className = 'alert-box alert-err'; stEl.textContent = series.error || 'Tiada tarikh dijana.'; btn.disabled = true; }
+        else if (conflicts.length && !skipConflicts) { stEl.className = 'alert-box alert-err'; stEl.textContent = `${conflicts.length} tarikh bertindih (cth: ${conflicts[0].date} dengan ${conflicts[0].conflict.ID}).`; btn.disabled = true; }
+        else if (conflicts.length && skipConflicts && !valids.length) { stEl.className = 'alert-box alert-err'; stEl.textContent = 'Semua tarikh bertindih.'; btn.disabled = true; }
+        else if (conflicts.length && skipConflicts) { stEl.className = 'alert-box alert-info'; stEl.textContent = `${valids.length} sesi tersedia akan disimpan (${conflicts.length} dilangkau).`; btn.disabled = false; }
+        else { stEl.className = 'alert-box alert-ok'; stEl.textContent = `Sedia disimpan: ${valids.length} sesi (${fmtHours(valids.length * hours)} jam).`; btn.disabled = false; }
+      }
+
+      /* DELETE PROMPT */
+      function openDeleteConfirm(id) {
+        const b = state.bookings.find(x => x.ID === id);
+        if (!b) return;
+        closeModal('detailModal'); closeModal('bookingModal');
+        state.pendingDeleteId = b.ID;
+        const sCnt = b.SeriesID ? state.bookings.filter(x => x.SeriesID === b.SeriesID).length : 0;
+        document.getElementById('deleteModalBody').innerHTML = `<p style="margin:0; font-size:13.5px;">Padam tempahan <strong>${escapeHtml(b.ID)}</strong> (${escapeHtml(b.Room)}, ${b.Date})?${sCnt >= 2 ? ` Ini adalah sebahagian siri <strong>${escapeHtml(b.SeriesID)}</strong> (${sCnt} sesi).` : ''}</p>`;
+        document.getElementById('deleteModalFooter').innerHTML = `<button type="button" class="btn btn-secondary btn-sm" data-close="deleteModal">Batal</button><div style="display:flex; gap:6px;"><button type="button" class="btn btn-danger-outline btn-sm" id="btnDelSingle">Sesi Ini</button>${sCnt >= 2 ? `<button type="button" class="btn btn-danger btn-sm" id="btnDelSeries">Padam Semua ${sCnt} Sesi</button>` : ''}</div>`;
+        openModal('deleteModal');
+      }
+
+      /* EVENTS */
+      function bindEvents() {
+        document.getElementById('roleSwitcher').addEventListener('click', e => {
+          const btn = e.target.closest('[data-role]'); if (!btn) return;
+          state.role = btn.dataset.role; writeStore(KEYS.role, state.role); renderAll();
+        });
+        document.getElementById('btnPrintTop').addEventListener('click', () => window.print());
+        document.getElementById('btnNewBookingTop').addEventListener('click', () => openNewBookingModal({ mode: state.role === 'staf' ? state.stafMode : 'Daily' }));
+
+        document.getElementById('mainView').addEventListener('change', e => {
+          if (e.target.id === 'importJsonInput' && e.target.files[0]) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const p = JSON.parse(String(reader.result || '{}'));
+                if (!Array.isArray(p.bookings)) throw new Error();
+                state.bookings = p.bookings.map(normalizeBooking);
+                if (p.roomOverrides) state.roomOverrides = p.roomOverrides;
+                if (p.settings) state.settings = Object.assign({}, DEFAULT_SETTINGS, p.settings);
+                addLog('Admin', 'Admin', 'Import JSON', `${state.bookings.length} tempahan diimport.`);
+                persistAll(); renderAll(); toast('Sandaran JSON berjaya diimport.', 'success');
+              } catch (err) { toast('Fail JSON tidak sah.', 'error'); }
+            };
+            reader.readAsText(e.target.files[0]); e.target.value = ''; return;
+          }
+          const key = e.target.dataset.bind; if (!key) return;
+          state[key] = e.target.value; renderAll();
+        });
+
+        document.getElementById('mainView').addEventListener('input', e => {
+          const key = e.target.dataset.bind;
+          if (!key || e.target.type !== 'search') return;
+          const pos = e.target.selectionStart; state[key] = e.target.value; renderAll();
+          const el = document.querySelector(`[data-bind="${key}"]`);
+          if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (err) {} }
+        });
+
+        document.getElementById('mainView').addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const row = e.target.closest('[data-action="open-detail"]');
+            if (row) { e.preventDefault(); openDetailModal(row.dataset.id); }
+          }
+        });
+
+        document.body.addEventListener('click', e => {
+          const closeBtn = e.target.closest('[data-close]');
+          if (closeBtn) { closeModal(closeBtn.dataset.close); return; }
+          if (e.target.classList.contains('modal-backdrop') && e.target.id) { closeModal(e.target.id); return; }
+
+          if (e.target.id === 'btnExportCsv') {
+            const rows = getAdminFilteredBookings();
+            const hdr = ['ID', 'Date', 'Room', 'RoomCode', 'MainBlock', 'StartTime', 'EndTime', 'Hours', 'Purpose', 'PIC', 'Unit', 'Phone', 'Email', 'Notes', 'IsMine', 'Recurrence', 'SeriesID', 'ApprovalStatus', 'RejectReason'];
+            const lines = [hdr.join(',')].concat(rows.map(b => {
+              const r = getRoom(b.Room);
+              return [b.ID, b.Date, b.Room, r ? r.code : '', b.MainBlock, b.StartTime, b.EndTime, fmtHours(b.Hours), b.Purpose, b.PIC, b.Unit, b.Phone, b.Email, b.Notes, b.IsMine, b.Recurrence, b.SeriesID, b.ApprovalStatus, b.RejectReason].map(escapeCsvCell).join(',');
+            }));
+            downloadFile('tempahan_pasum_pps.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;');
+            toast(`CSV dieksport (${rows.length} rekod).`, 'success'); return;
+          }
+          if (e.target.id === 'btnExportRoomsCsv') {
+            const hdr = ['code', 'title', 'driveTitle', 'mainBlock', 'fullName', 'pic', 'desc', 'status', 'maintNote', 'path'];
+            const lines = [hdr.join(',')].concat(getAllRooms().map(r => hdr.map(k => escapeCsvCell(r[k])).join(',')));
+            downloadFile('senarai_55_bilik_pasum_pps.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;');
+            toast('Senarai 55 bilik dieksport.', 'success'); return;
+          }
+          if (e.target.id === 'btnExportJson') {
+            downloadFile('sandaran_pasum_pps.json', JSON.stringify({ bookings: state.bookings, roomOverrides: state.roomOverrides, settings: state.settings, logs: state.logs }, null, 2), 'application/json');
+            toast('Sandaran JSON dimuat turun.', 'success'); return;
+          }
+          if (e.target.id === 'btnExportLogsCsv') {
+            const hdr = ['ts', 'role', 'actor', 'action', 'detail'];
+            downloadFile('log_audit_pasum_pps.csv', '\uFEFF' + [hdr.join(',')].concat(state.logs.map(l => hdr.map(k => escapeCsvCell(l[k])).join(','))).join('\r\n'), 'text/csv;charset=utf-8;'); return;
+          }
+          if (e.target.id === 'btnClearLogs') { state.logs = []; writeStore(KEYS.logs, '[]'); renderAll(); toast('Log audit dikosongkan.', 'warn'); return; }
+          if (e.target.id === 'btnSaveSettings') {
+            state.settings.requireApproval = document.getElementById('setRequireApproval').checked;
+            state.settings.staffName = document.getElementById('setStaffName').value.trim() || 'Saya (Demo)';
+            addLog('Admin', 'Admin', 'Simpan Tetapan', `Mod pengesahan: ${state.settings.requireApproval ? 'Manual' : 'Automatik'}`);
+            persistAll(); renderAll(); toast('Tetapan disimpan.', 'success'); return;
+          }
+          if (e.target.id === 'btnDelSingle' && state.pendingDeleteId) {
+            const id = state.pendingDeleteId;
+            state.bookings = state.bookings.filter(b => b.ID !== id);
+            addLog(state.role === 'admin' ? 'Admin' : (state.role === 'pic' ? 'Penjaga Bilik' : 'Staf'), state.settings.staffName, 'Padam Tempahan', `ID ${id} dipadam.`);
+            state.pendingDeleteId = null; closeModal('deleteModal'); persistAll(); renderAll(); toast(`Tempahan ${id} dipadam.`, 'warn'); return;
+          }
+          if (e.target.id === 'btnDelSeries' && state.pendingDeleteId) {
+            const t = state.bookings.find(b => b.ID === state.pendingDeleteId);
+            if (t && t.SeriesID) {
+              const sid = t.SeriesID; state.bookings = state.bookings.filter(b => b.SeriesID !== sid);
+              addLog(state.role === 'admin' ? 'Admin' : (state.role === 'pic' ? 'Penjaga Bilik' : 'Staf'), state.settings.staffName, 'Padam Siri', `Siri ${sid} dipadam.`);
+              state.pendingDeleteId = null; closeModal('deleteModal'); persistAll(); renderAll(); toast(`Siri ${sid} dipadam.`, 'warn');
+            }
+            return;
+          }
+
+          const el = e.target.closest('[data-action]'); if (!el) return;
+          const act = el.dataset.action;
+
+          if (act === 'switch-subtab') { state.subTab[state.role] = el.dataset.subtab; renderAll(); }
+          else if (act === 'open-detail') openDetailModal(el.dataset.id);
+          else if (act === 'set-staf-mode') { state.stafMode = el.dataset.mode; renderAll(); }
+          else if (act === 'set-staf-view') { state.stafView = el.dataset.view; renderAll(); }
+          else if (act === 'pick-staf-date') { state.stafDate = el.dataset.date; renderAll(); }
+          else if (act === 'shift-staf-date') { state.stafDate = addDaysYMD(state.stafDate, parseInt(el.dataset.delta, 10)); renderAll(); }
+          else if (act === 'open-new-weekly') openNewBookingModal({ mode: 'Weekly', date: state.stafDate });
+          else if (act === 'open-new-booking') openNewBookingModal({ mode: 'Daily', date: DEFAULT_DATE });
+          else if (act === 'quick-book') openNewBookingModal({ room: el.dataset.room, date: el.dataset.date, start: el.dataset.start, end: el.dataset.end, mode: el.dataset.mode });
+          else if (act === 'edit-booking') openEditBookingModal(el.dataset.id);
+          else if (act === 'delete-booking') openDeleteConfirm(el.dataset.id);
+          else if (act === 'select-pic') { state.picSelected = el.dataset.pic; renderAll(); }
+          else if (act === 'set-pic-date') { state.picOpsDate = el.dataset.date; renderAll(); }
+          else if (act === 'set-pic-sched-mode') { state.picSchedMode = el.dataset.mode; renderAll(); }
+          else if (act === 'shift-pic-sched') { state.picSchedDate = addDaysYMD(state.picSchedDate, parseInt(el.dataset.delta, 10)); renderAll(); }
+          else if (act === 'approve-booking') {
+            const b = state.bookings.find(x => x.ID === el.dataset.id); if (!b) return;
+            b.ApprovalStatus = 'Disahkan'; b.RejectReason = '';
+            addLog(state.role === 'admin' ? 'Admin' : 'Penjaga Bilik', state.role === 'admin' ? 'Admin' : shortPicLabel(state.picSelected || PIC_ZUBIR), 'Sahkan Tempahan', `${b.ID} (${b.Room})`);
+            persistAll(); closeModal('detailModal'); renderAll(); toast(`Tempahan ${b.ID} telah disahkan.`, 'success');
+          } else if (act === 'open-reject') {
+            const b = state.bookings.find(x => x.ID === el.dataset.id); if (!b) return;
+            state.pendingRejectId = b.ID;
+            document.getElementById('rejectInfo').textContent = `${b.ID} · ${b.Room} (${b.Date}, ${b.StartTime}–${b.EndTime}) — ${b.Purpose}`;
+            document.getElementById('rejectReasonInput').value = b.RejectReason || '';
+            closeModal('detailModal'); openModal('rejectModal');
+          } else if (act === 'open-room-edit') {
+            const r = getRoom(el.dataset.room); if (!r) return;
+            state.editingRoomTitle = r.title;
+            document.getElementById('roomEditTitle').textContent = `Edit [${r.code}] ${r.title}`;
+            document.getElementById('reMainBlock').value = r.mainBlock;
+            document.getElementById('reFullName').value = r.fullName;
+            document.getElementById('rePic').value = r.pic;
+            document.getElementById('rePicWrap').style.display = state.role === 'admin' ? 'flex' : 'none';
+            document.getElementById('reDesc').value = r.desc;
+            document.getElementById('reStatus').value = r.status;
+            document.getElementById('reMaintNote').value = r.maintNote;
+            openModal('roomEditModal');
+          } else if (act === 'open-reset') openModal('resetModal');
+          else if (act === 'admin-jump-block') { state.admRoomBlock = el.dataset.block; state.subTab.admin = 'rooms'; renderAll(); }
+          else if (act === 'admin-jump-pic') { state.role = 'pic'; state.picSelected = el.dataset.pic; state.subTab.pic = 'ops'; writeStore(KEYS.role, 'pic'); renderAll(); }
+        });
+
+        document.getElementById('bookingForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const room = getRoom(document.getElementById('fRoom').value);
+          const start = document.getElementById('fStart').value;
+          const end = document.getElementById('fEnd').value;
+          const hours = calcHours(start, end);
+          const purpose = document.getElementById('fPurpose').value.trim();
+          const pic = document.getElementById('fPic').value.trim();
+          const unit = document.getElementById('fUnit').value.trim();
+          const phone = document.getElementById('fPhone').value.trim();
+          const email = document.getElementById('fEmail').value.trim();
+          const notes = document.getElementById('fNotes').value.trim();
+          const isMine = document.getElementById('fIsMine').checked ? 'Yes' : 'No';
+          const skip = document.getElementById('fSkipConflicts').checked;
+          if (!room || hours <= 0 || !purpose || !pic) { toast('Sila lengkapkan medan wajib.', 'error'); return; }
+
+          if (state.modal.editId) {
+            const date = document.getElementById('fDate').value;
+            if (findConflict(date, room.title, start, end, state.modal.editId)) { toast('Masa bertindih.', 'error'); return; }
+            const idx = state.bookings.findIndex(b => b.ID === state.modal.editId);
+            if (idx === -1) return;
+            state.bookings[idx] = { ...state.bookings[idx], Date: date, Room: room.title, MainBlock: room.mainBlock, StartTime: start, EndTime: end, Hours: hours, Purpose: purpose, PIC: pic, Unit: unit, Phone: phone, Email: email, Notes: notes, IsMine: isMine };
+            addLog(state.role === 'admin' ? 'Admin' : (state.role === 'pic' ? 'Penjaga Bilik' : 'Staf'), pic, 'Edit Tempahan', `${state.modal.editId} (${room.title})`);
+            persistAll(); closeModal('bookingModal'); renderAll(); toast('Tempahan dikemas kini.', 'success'); return;
+          }
+
+          const series = computeSeriesDates();
+          const valids = series.dates.filter(d => !findConflict(d, room.title, start, end, null));
+          const skipped = series.dates.length - valids.length;
+          if (series.error || !valids.length || (skipped && !skip)) { toast('Sila selesaikan pertindihan masa.', 'error'); return; }
+
+          const rec = (state.modal.recurrence === 'Weekly' || valids.length > 1) ? state.modal.recurrence : 'Once';
+          const sid = rec === 'Once' ? '' : nextId('S', state.bookings.map(b => b.SeriesID));
+          const appSt = (state.modal.sourceRole === 'staf' && state.settings.requireApproval) ? 'Menunggu' : 'Disahkan';
+          const used = new Set();
+          valids.forEach(d => {
+            const id = nextId('B', state.bookings.map(b => b.ID), used); used.add(id);
+            state.bookings.push({ ID: id, Date: d, Room: room.title, MainBlock: room.mainBlock, StartTime: start, EndTime: end, Hours: hours, Purpose: purpose, PIC: pic, Unit: unit, Phone: phone, Email: email, Notes: notes, IsMine: isMine, Recurrence: rec, SeriesID: sid, ApprovalStatus: appSt, RejectReason: '' });
+          });
+          addLog(state.modal.sourceRole === 'staf' ? 'Staf' : (state.modal.sourceRole === 'pic' ? 'Penjaga Bilik' : 'Admin'), pic, 'Tempahan Baharu', `${valids.length} sesi ${room.title} (${appSt})`);
+          persistAll(); closeModal('bookingModal'); state.stafDate = valids[0]; renderAll();
+          toast(`${valids.length} sesi disimpan (${appSt})${skipped ? `, ${skipped} dilangkau` : ''}.`, 'success');
+        });
+
+        document.getElementById('fDeleteBtn').addEventListener('click', () => { if (state.modal.editId) openDeleteConfirm(state.modal.editId); });
+
+        document.getElementById('rejectForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const b = state.bookings.find(x => x.ID === state.pendingRejectId); if (!b) return;
+          b.ApprovalStatus = 'Ditolak'; b.RejectReason = document.getElementById('rejectReasonInput').value.trim();
+          addLog(state.role === 'admin' ? 'Admin' : 'Penjaga Bilik', state.role === 'admin' ? 'Admin' : shortPicLabel(state.picSelected || PIC_ZUBIR), 'Tolak Tempahan', `${b.ID}${b.RejectReason ? ' — ' + b.RejectReason : ''}`);
+          state.pendingRejectId = null; persistAll(); closeModal('rejectModal'); renderAll(); toast(`Tempahan ${b.ID} ditolak.`, 'warn');
+        });
+
+        document.getElementById('roomEditForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const t = state.editingRoomTitle; if (!t) return;
+          state.roomOverrides[t] = {
+            mainBlock: document.getElementById('reMainBlock').value,
+            fullName: document.getElementById('reFullName').value.trim(),
+            pic: state.role === 'admin' ? document.getElementById('rePic').value : getRoom(t).pic,
+            desc: document.getElementById('reDesc').value.trim(),
+            status: document.getElementById('reStatus').value,
+            maintNote: document.getElementById('reMaintNote').value.trim()
+          };
+          addLog(state.role === 'admin' ? 'Admin' : 'Penjaga Bilik', state.role === 'admin' ? 'Admin' : 'Penjaga Bilik', 'Kemaskini Bilik', `${t} (${state.roomOverrides[t].status})`);
+          persistAll(); closeModal('roomEditModal'); renderAll(); toast(`Maklumat ${t} disimpan.`, 'success');
+        });
+
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+          state.bookings = DEMO_BOOKINGS.map(normalizeBooking);
+          state.roomOverrides = {};
+          state.settings = Object.assign({}, DEFAULT_SETTINGS);
+          state.logs = [{ ts: formatYMD(new Date()) + ' 08:00', role: 'Admin', actor: 'Admin', action: 'Reset Demo', detail: 'Data demo asal dipulihkan.' }];
+          state.stafDate = DEFAULT_DATE;
+          persistAll(); closeModal('resetModal'); renderAll(); toast('Data demo dipulihkan.', 'success');
+        });
+
+        ['fRoom', 'fDate', 'fEndDate', 'fStart', 'fEnd', 'fDailyCount'].forEach(id => {
+          document.getElementById(id).addEventListener('input', updateModalLive);
+          document.getElementById(id).addEventListener('change', updateModalLive);
+        });
+        document.getElementById('fSkipWeekends').addEventListener('change', updateModalLive);
+        document.getElementById('fSkipConflicts').addEventListener('change', updateModalLive);
+        document.getElementById('fSlotPicker').addEventListener('click', e => {
+          const btn = e.target.closest('[data-pick-start]'); if (!btn) return;
+          document.getElementById('fStart').value = btn.dataset.pickStart;
+          document.getElementById('fEnd').value = btn.dataset.pickEnd;
+          updateModalLive();
+        });
+        document.querySelectorAll('[data-recur]').forEach(btn => btn.addEventListener('click', () => {
+          state.modal.recurrence = btn.dataset.recur;
+          if (state.modal.recurrence === 'Weekly' && !state.modal.weeklyDays.length) state.modal.weeklyDays = [getDow(document.getElementById('fDate').value)];
+          syncModalButtons(); updateModalLive();
+        }));
+        document.querySelectorAll('[data-daily-preset]').forEach(btn => btn.addEventListener('click', () => { document.getElementById('fDailyCount').value = btn.dataset.dailyPreset; updateModalLive(); }));
+        document.querySelectorAll('[data-weekly-preset]').forEach(btn => btn.addEventListener('click', () => { document.getElementById('fEndDate').value = addDaysYMD(document.getElementById('fDate').value || DEFAULT_DATE, parseInt(btn.dataset.weeklyPreset, 10)); updateModalLive(); }));
+        document.querySelectorAll('[data-day-preset]').forEach(btn => btn.addEventListener('click', () => {
+          const m = btn.dataset.dayPreset;
+          state.modal.weeklyDays = m === 'weekdays' ? [1, 2, 3, 4, 5] : (m === 'all' ? [1, 2, 3, 4, 5, 6, 0] : [getDow(document.getElementById('fDate').value || DEFAULT_DATE)]);
+          syncModalButtons(); updateModalLive();
+        }));
+        document.getElementById('fWeekdayChips').addEventListener('click', e => {
+          const btn = e.target.closest('[data-dow]'); if (!btn) return;
+          const dow = parseInt(btn.dataset.dow, 10);
+          if (state.modal.weeklyDays.includes(dow)) {
+            if (state.modal.weeklyDays.length > 1) state.modal.weeklyDays = state.modal.weeklyDays.filter(d => d !== dow);
+            else { toast('Minimum 1 hari.', 'warn'); return; }
+          } else state.modal.weeklyDays.push(dow);
+          syncModalButtons(); updateModalLive();
+        });
+
+        // Escape menutup modal paling atas sahaja
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            const openModals = document.querySelectorAll('.modal-backdrop.open');
+            if (openModals.length) {
+              openModals[openModals.length - 1].classList.remove('open');
+              syncBodyScrollLock();
+            }
+          }
+        });
+      }
+
+      populateStaticModalSelects();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

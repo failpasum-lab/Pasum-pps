@@ -1,0 +1,6 @@
+{
+  "name": "Pasum@pps — Sistem Tempahan Bilik",
+  "description": "Sistem tempahan bilik interaktif Pasum@pps (55 bilik, mod Staf, Penjaga Bilik & Admin) berserta senarai data yang diperlukan dan audit kelengkapan data.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

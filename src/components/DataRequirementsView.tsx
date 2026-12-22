@@ -47,7 +47,7 @@ interface DataRequirementsViewProps {
   onImportRoomsCsv: (file: File) => void;
   onDownloadWorkbook: () => void;
   onImportWorkbook: (file: File) => void;
-  onQuickSaveRoom: (title: string, override: RoomOverride) => void;
+  onQuickSaveRoom: (title: string, override: RoomOverride) => Promise<boolean>;
   onToast: (msg: string, type?: 'info' | 'success' | 'warn' | 'error') => void;
 }
 
@@ -383,22 +383,35 @@ export function DataRequirementsView({
 
   const toggleQuickFacility = (room: Room, token: string) => {
     const current = draftDesc[room.title] ?? room.desc;
-    const rx = new RegExp(
-      `(^|[,·\\s]+)${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
-      'i'
-    );
-    const next = rx.test(current)
-      ? current
-          .replace(rx, '')
-          .replace(/^[\s·,]+|[\s·,]+$/g, '')
-          .replace(/\s*·\s*·\s*/g, ' · ')
-      : current
-        ? `${current} · ${token}`
-        : token;
+    const escapeRx = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const cleanSep = (s: string) =>
+      s
+        .replace(/^[\s·,]+|[\s·,]+$/g, '')
+        .replace(/(\s*·\s*){2,}/g, ' · ')
+        .trim();
+
+    const rx = new RegExp(`(^|[,·\\s]+)${escapeRx(token)}`, 'i');
+    let next = current;
+    if (rx.test(current)) {
+      next = cleanSep(current.replace(rx, ''));
+    } else {
+      // Remove mutually exclusive token when toggling opposite state
+      if (token === 'PROJECTOR') {
+        next = cleanSep(next.replace(/(^|[,·\s]+)Tiada\s+Projektor/gi, ''));
+      } else if (token === 'KOMPUTER') {
+        next = cleanSep(next.replace(/(^|[,·\s]+)Tiada\s+Komputer/gi, ''));
+      } else if (token === 'Tiada Projektor') {
+        next = cleanSep(next.replace(/(^|[,·\s]+)PROJE[CK]TOR/gi, ''));
+      } else if (token === 'Tiada Komputer') {
+        next = cleanSep(next.replace(/(^|[,·\s]+)KOMPUTER/gi, ''));
+      }
+      next = next ? `${next} · ${token}` : token;
+    }
     setDraftDesc((prev) => ({ ...prev, [room.title]: next }));
   };
 
-  const saveQuickRoomRow = (room: Room) => {
+  const saveQuickRoomRow = async (room: Room) => {
+    const hasPaxDraft = draftPax[room.title] !== undefined;
     const paxStr = (
       draftPax[room.title] ??
       (extractCapacityPax(room.desc) !== null ? String(extractCapacityPax(room.desc)) : '')
@@ -410,8 +423,14 @@ export function DataRequirementsView({
       } else {
         finalDesc = finalDesc ? `${paxStr} pax · ${finalDesc}` : `${paxStr} pax`;
       }
+    } else if (hasPaxDraft) {
+      finalDesc = finalDesc
+        .replace(/(\d+)\s*pax/gi, '')
+        .replace(/^[\s·,]+|[\s·,]+$/g, '')
+        .replace(/(\s*·\s*){2,}/g, ' · ')
+        .trim();
     }
-    onQuickSaveRoom(room.title, {
+    const ok = await onQuickSaveRoom(room.title, {
       desc: finalDesc,
       status: room.status,
       maintNote: room.maintNote,
@@ -419,6 +438,7 @@ export function DataRequirementsView({
       mainBlock: room.mainBlock,
       pic: room.pic,
     });
+    if (!ok) return;
     setDraftPax((prev) => {
       const next = { ...prev };
       delete next[room.title];
@@ -644,7 +664,7 @@ export function DataRequirementsView({
                   <button
                     type="button"
                     onClick={onDownloadWorkbook}
-                    className="min-h-[40px] w-full px-3 py-1.5 rounded-xl btn-3d-subtle text-xs font-semibold text-slate-700"
+                    className="min-h-[40px] w-full px-3 py-1.5 rounded-xl btn-3d text-xs font-semibold text-slate-700"
                   >
                     Dalam fail .xlsx
                   </button>

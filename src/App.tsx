@@ -769,7 +769,10 @@ export default function App() {
     reader.readAsDataURL(file);
   };
 
-  const handleQuickSaveRoomOverride = async (title: string, override: RoomOverride) => {
+  const handleQuickSaveRoomOverride = async (
+    title: string,
+    override: RoomOverride
+  ): Promise<boolean> => {
     try {
       const res = await updateRoomApi(title, {
         ...override,
@@ -778,9 +781,11 @@ export default function App() {
       lastVersionRef.current = res.version;
       setRoomOverrides((prev) => ({ ...prev, [title]: res.override }));
       toast(`Data ${title} disimpan.`, 'success');
+      return true;
     } catch (err) {
-      if (await handleAuthError(err)) return;
+      if (await handleAuthError(err)) return false;
       toast((err as ApiError).message || 'Gagal menyimpan data bilik.', 'error');
+      return false;
     }
   };
 

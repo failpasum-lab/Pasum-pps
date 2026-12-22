@@ -1264,14 +1264,28 @@ export function RoomEditModal({
 
   const toggleFacility = (token: string) => {
     setDesc((prev) => {
-      const rx = new RegExp(`(^|[,·\\s]+)${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
-      if (rx.test(prev)) {
-        return prev
-          .replace(rx, '')
+      const escapeRx = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const cleanSep = (s: string) =>
+        s
           .replace(/^[\s·,]+|[\s·,]+$/g, '')
-          .replace(/\s*·\s*·\s*/g, ' · ');
+          .replace(/(\s*·\s*){2,}/g, ' · ')
+          .trim();
+
+      const rx = new RegExp(`(^|[,·\\s]+)${escapeRx(token)}`, 'i');
+      if (rx.test(prev)) {
+        return cleanSep(prev.replace(rx, ''));
       }
-      return prev ? `${prev} · ${token}` : token;
+      let next = prev;
+      if (token === 'PROJECTOR') {
+        next = cleanSep(next.replace(/(^|[,·\s]+)Tiada\s+Projektor/gi, ''));
+      } else if (token === 'KOMPUTER') {
+        next = cleanSep(next.replace(/(^|[,·\s]+)Tiada\s+Komputer/gi, ''));
+      } else if (token === 'Tiada Projektor') {
+        next = cleanSep(next.replace(/(^|[,·\s]+)PROJE[CK]TOR/gi, ''));
+      } else if (token === 'Tiada Komputer') {
+        next = cleanSep(next.replace(/(^|[,·\s]+)KOMPUTER/gi, ''));
+      }
+      return next ? `${next} · ${token}` : token;
     });
   };
 
@@ -1285,6 +1299,12 @@ export function RoomEditModal({
       } else {
         finalDesc = finalDesc ? `${cleanPax} pax · ${finalDesc}` : `${cleanPax} pax`;
       }
+    } else {
+      finalDesc = finalDesc
+        .replace(/(\d+)\s*pax/gi, '')
+        .replace(/^[\s·,]+|[\s·,]+$/g, '')
+        .replace(/(\s*·\s*){2,}/g, ' · ')
+        .trim();
     }
     onSave(room.title, {
       mainBlock,

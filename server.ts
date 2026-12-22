@@ -1285,6 +1285,11 @@ app.post(
 const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === 'production';
 
+// Return JSON 404 for unknown API endpoints instead of SPA index.html
+app.all('/api/*', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'Laluan API tidak ditemui.' });
+});
+
 async function startServer() {
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');

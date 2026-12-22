@@ -1,4 +1,4 @@
-import {
+import type {
   Booking,
   ChecklistItem,
   DataFieldSpec,
@@ -212,5 +212,5 @@ export const DEFAULT_LAUNCH_CHECKLIST: ChecklistItem[] = [
   { id: 'c9', category: 'Polisi & Operasi', title: 'Tetapkan had masa tempahan (awal & maksimum jam)', owner: 'Pengurusan PASUM', priority: 'Sederhana', description: 'cth: Tempahan mesti dibuat sekurang-kurangnya 2 hari bekerja lebih awal.', done: false },
   { id: 'c10', category: 'Kalendar & Cuti', title: 'Masukkan tarikh cuti umum & cuti semester 2026/2027', owner: 'Unit Akademik', priority: 'Tinggi', description: 'Supaya siri tempahan Weekly secara automatik melangkau tarikh cuti.', done: false },
   { id: 'c11', category: 'Kalendar & Cuti', title: 'Import jadual kuliah tetap sedia ada (baseline)', owner: 'Unit Akademik', priority: 'Tinggi', description: 'Muat naik jadual semester sebagai siri Weekly awal sebelum dibuka kepada staf.', done: false },
-  { id: 'c12', category: 'Teknikal & Migrasi', title: 'Sahkan platform storan produksi (SharePoint / Firestore / SQL)', owner: 'Unit IT', priority: 'Tinggi', description: 'Prototaip ini guna localStorage; untuk guna ramai secara serentak, sambung ke pangkalan data berpusat.', done: false },
+  { id: 'c12', category: 'Teknikal & Migrasi', title: 'Sahkan pelayan produksi & sandaran harian automatik', owner: 'Unit IT', priority: 'Tinggi', description: 'Gunakan sandaran JSON/CSV berkala dan pelayan kekal bagi storan fail berpusat.', done: false },
 ];

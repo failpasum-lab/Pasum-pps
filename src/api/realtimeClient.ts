@@ -180,8 +180,10 @@ export function resetDemoApi(): Promise<{ version: number }> {
   return apiJson('/api/reset', { method: 'POST' });
 }
 
-export async function downloadDataCollectionWorkbookApi(): Promise<void> {
-  const idToken = await getValidIdToken();
+export async function downloadDataCollectionWorkbookApi(
+  retryOn401 = true
+): Promise<void> {
+  const idToken = await getValidIdToken(!retryOn401);
   if (!idToken) {
     const err = new Error('Sesi log masuk telah tamat. Sila log masuk semula.') as ApiError;
     err.status = 401;
@@ -190,6 +192,9 @@ export async function downloadDataCollectionWorkbookApi(): Promise<void> {
   const res = await fetch('/api/export/sheet-pengumpulan-data.xlsx', {
     headers: { Authorization: `Bearer ${idToken}` },
   });
+  if (res.status === 401 && retryOn401) {
+    return downloadDataCollectionWorkbookApi(false);
+  }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     const err = new Error(
